@@ -12,6 +12,7 @@ class Player {
     // Position
     this.x = CONFIG.PLAYER_X;
     this.y = CONFIG.FLOOR_Y - this.height;
+    this.prevY = this.y;
 
     // Velocity
     this.vx = 0; // player-controlled horizontal offset velocity
@@ -73,6 +74,7 @@ class Player {
     }
 
     // Apply directional gravity with terminal velocity clamp
+    this.prevY = this.y;
     this.vy += this.gravityDir * this.gravityForce * dt;
     if (this.vy > this.maxFallSpeed) this.vy = this.maxFallSpeed;
     if (this.vy < -this.maxFallSpeed) this.vy = -this.maxFallSpeed;

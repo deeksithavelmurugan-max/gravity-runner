@@ -109,22 +109,45 @@ class Game {
 
   resolvePlatformCollisions() {
     const p = this.player;
-    const center = p.x + p.width * 0.5;
+    const pLeft = p.x + 4;
+    const pRight = p.x + p.width - 4;
+    const prevTop = p.prevY;
+    const prevBottom = p.prevY + p.height;
+    const currTop = p.y;
+    const currBottom = p.y + p.height;
+
     p.grounded = false;
 
     for (const seg of this.world.segments) {
-      const overlapsX = center >= seg.x && center <= seg.x + seg.width;
+      const overlapsX = pRight > seg.x && pLeft < seg.x + seg.width;
       if (!overlapsX) continue;
 
-      if (seg.surface === 'floor' && p.gravityDir === 1 && p.y + p.height >= CONFIG.FLOOR_Y && p.y < CONFIG.FLOOR_Y + 24) {
-        p.y = CONFIG.FLOOR_Y - p.height;
-        p.vy = 0;
-        p.grounded = true;
-      }
-      if (seg.surface === 'ceiling' && p.gravityDir === -1 && p.y <= CONFIG.CEILING_Y && p.y + p.height > CONFIG.CEILING_Y - 24) {
-        p.y = CONFIG.CEILING_Y;
-        p.vy = 0;
-        p.grounded = true;
+      if (seg.surface === 'floor') {
+        // Normal gravity: swept landing on top of floor segment
+        if (
+          p.gravityDir === 1 &&
+          p.vy >= 0 &&
+          prevBottom <= CONFIG.FLOOR_Y + 8 &&
+          currBottom >= CONFIG.FLOOR_Y
+        ) {
+          p.y = CONFIG.FLOOR_Y - p.height;
+          p.vy = 0;
+          p.grounded = true;
+          p.isFalling = false;
+        }
+      } else if (seg.surface === 'ceiling') {
+        // Reversed gravity: swept landing on underside of ceiling segment
+        if (
+          p.gravityDir === -1 &&
+          p.vy <= 0 &&
+          prevTop >= CONFIG.CEILING_Y - 8 &&
+          currTop <= CONFIG.CEILING_Y
+        ) {
+          p.y = CONFIG.CEILING_Y;
+          p.vy = 0;
+          p.grounded = true;
+          p.isFalling = false;
+        }
       }
     }
   }
