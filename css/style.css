@@ -144,6 +144,11 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  outline: none;
+}
+
+#gameCanvas:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.45);
 }
 
 .overlay {

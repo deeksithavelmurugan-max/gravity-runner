@@ -116,6 +116,7 @@ class Game {
 
     this.updateHUD();
     this.hideAllOverlays();
+    if (this.canvas) this.canvas.focus({ preventScroll: true });
 
     if (this.audio) this.audio.startMusic();
     this.startLoop();
