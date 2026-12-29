@@ -267,6 +267,25 @@ body {
   border: 1px solid rgba(148, 163, 184, 0.22);
 }
 
+.menu-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: none;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px rgba(34, 211, 238, 0.25);
+}
+
 .btn {
   margin-top: 6px;
   padding: 12px 34px;

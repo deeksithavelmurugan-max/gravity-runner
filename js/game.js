@@ -70,9 +70,7 @@ class Game {
     this.state = 'playing';
 
     this.updateHUD();
-    this.ui.startOverlay.classList.remove('visible');
-    this.ui.gameOverOverlay.classList.remove('visible');
-    this.ui.levelCompleteOverlay.classList.remove('visible');
+    this.hideAllOverlays();
 
     if (this.audio) this.audio.startMusic();
     this.startLoop();
@@ -101,21 +99,73 @@ class Game {
     this.ui.levelCompleteOverlay.classList.add('visible');
   }
 
+  hideAllOverlays() {
+    this.ui.startOverlay.classList.remove('visible');
+    this.ui.pauseOverlay.classList.remove('visible');
+    this.ui.levelCompleteOverlay.classList.remove('visible');
+    this.ui.victoryOverlay.classList.remove('visible');
+    this.ui.gameOverOverlay.classList.remove('visible');
+  }
+
+  showMenu() {
+    this.input.clear();
+    this.state = 'idle';
+    this.player.reset();
+    this.world.reset();
+    if (this.audio) this.audio.stopMusic();
+    this.hideAllOverlays();
+    this.ui.startOverlay.classList.add('visible');
+  }
+
+  togglePause() {
+    if (this.state === 'playing') {
+      this.state = 'paused';
+      this.ui.pauseOverlay.classList.add('visible');
+      if (this.audio) this.audio.stopMusic();
+    } else if (this.state === 'paused') {
+      this.state = 'playing';
+      this.ui.pauseOverlay.classList.remove('visible');
+      if (this.audio) this.audio.startMusic();
+    }
+  }
+
+  showVictory() {
+    if (this.state !== 'playing') return;
+    this.state = 'victory';
+    this.player.alive = false;
+    if (this.audio) this.audio.playLevelComplete();
+
+    this.bonusScore += 500;
+    this.score = Math.floor(this.world.scrollOffset / 18) + this.bonusScore;
+    if (this.score > this.bestScore) {
+      this.bestScore = this.score;
+      localStorage.setItem('gravityRunnerBest', String(this.bestScore));
+    }
+
+    this.ui.bestValue.textContent = this.bestScore;
+    this.ui.victoryScore.textContent = this.score;
+    this.ui.victoryBest.textContent = this.bestScore;
+    this.hideAllOverlays();
+    this.ui.victoryOverlay.classList.add('visible');
+  }
+
   processInput() {
     this.player.setMoveInput(this.input.getMoveAxis());
 
     const actions = this.input.consumeActions();
     for (const action of actions) {
-      if (action === 'primary') {
-        if (this.state === 'idle' || this.state === 'gameover') {
-          this.start();
+      if (action === 'pause') {
+        this.togglePause();
+      } else if (action === 'primary') {
+        if (this.state === 'idle' || this.state === 'gameover' || this.state === 'victory') {
+          this.start(this.mode);
         } else if (this.state === 'playing') {
           this.flipGravity();
         }
       } else if (action === 'flip' && this.state === 'playing') {
         this.flipGravity();
-      } else if (action === 'restart' && this.state !== 'idle') {
-        this.start();
+      } else if (action === 'restart' && (this.state === 'playing' || this.state === 'paused' || this.state === 'gameover' || this.state === 'victory')) {
+        this.start(this.mode);
       }
     }
   }
@@ -365,7 +415,7 @@ class Game {
 
     this.timeRemaining = Math.max(0, this.timeRemaining - dt);
     if (this.timeRemaining <= 0) {
-      this.endRun();
+      this.showVictory();
       return;
     }
 

@@ -22,6 +22,8 @@ class InputHandler {
         }
       } else if (e.code === 'KeyR' && !e.repeat) {
         this.actions.push('restart');
+      } else if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) {
+        this.actions.push('pause');
       }
     });
 

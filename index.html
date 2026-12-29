@@ -43,7 +43,10 @@
           <div class="menu-badge">SINGLE-SCREEN ARCADE</div>
           <h2 class="menu-title">GRAVITY RUNNER</h2>
           <p class="menu-tagline">Flip gravity between floor and ceiling. Dodge hazards. Reach the portal.</p>
-          <button id="startBtn" class="btn btn-primary" type="button">PLAY</button>
+          <div class="menu-actions">
+            <button id="startBtn" class="btn btn-primary" type="button">PLAY LVL 1</button>
+            <button id="level2Btn" class="btn btn-secondary" type="button">LVL 2</button>
+          </div>
           <div class="controls-grid">
             <div class="control-chip"><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
             <div class="control-chip"><kbd>SPACE</kbd> / <strong>Click</strong> <span>Flip Gravity</span></div>
@@ -56,6 +59,24 @@
         <h2>LEVEL 1 COMPLETE!</h2>
         <p class="final-score">Bonus: <strong>+200</strong> &nbsp;|&nbsp; Score: <strong id="completeScore">0</strong></p>
         <button id="nextLevelBtn" class="btn" type="button">LEVEL 2 →</button>
+      </div>
+
+      <div id="pauseOverlay" class="overlay">
+        <h2>PAUSED</h2>
+        <p>Press <kbd>P</kbd> or <kbd>ESC</kbd> to resume.</p>
+        <div class="menu-actions">
+          <button id="resumeBtn" class="btn" type="button">RESUME</button>
+          <button id="pauseMenuBtn" class="btn btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+
+      <div id="victoryOverlay" class="overlay">
+        <h2>FINAL VICTORY!</h2>
+        <p class="final-score">You survived Level 2! Score: <strong id="victoryScore">0</strong> &nbsp;|&nbsp; Best: <strong id="victoryBest">0</strong></p>
+        <div class="menu-actions">
+          <button id="victoryReplayBtn" class="btn" type="button">PLAY AGAIN</button>
+          <button id="victoryMenuBtn" class="btn btn-secondary" type="button">MAIN MENU</button>
+        </div>
       </div>
 
       <div id="gameOverOverlay" class="overlay">

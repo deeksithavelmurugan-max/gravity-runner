@@ -9,13 +9,22 @@ document.addEventListener('DOMContentLoaded', () => {
     gravityValue: document.getElementById('gravityValue'),
     bestValue: document.getElementById('bestValue'),
     startOverlay: document.getElementById('startOverlay'),
+    pauseOverlay: document.getElementById('pauseOverlay'),
     levelCompleteOverlay: document.getElementById('levelCompleteOverlay'),
+    victoryOverlay: document.getElementById('victoryOverlay'),
     gameOverOverlay: document.getElementById('gameOverOverlay'),
     completeScore: document.getElementById('completeScore'),
+    victoryScore: document.getElementById('victoryScore'),
+    victoryBest: document.getElementById('victoryBest'),
     finalScore: document.getElementById('finalScore'),
     finalBest: document.getElementById('finalBest'),
     startBtn: document.getElementById('startBtn'),
+    level2Btn: document.getElementById('level2Btn'),
+    resumeBtn: document.getElementById('resumeBtn'),
+    pauseMenuBtn: document.getElementById('pauseMenuBtn'),
     nextLevelBtn: document.getElementById('nextLevelBtn'),
+    victoryReplayBtn: document.getElementById('victoryReplayBtn'),
+    victoryMenuBtn: document.getElementById('victoryMenuBtn'),
     restartBtn: document.getElementById('restartBtn'),
     muteBtn: document.getElementById('muteBtn'),
   };
@@ -38,7 +47,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
   ui.startBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    game.start();
+    game.start('training');
+  });
+
+  ui.level2Btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.start('endless');
+  });
+
+  ui.resumeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.togglePause();
+  });
+
+  ui.pauseMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.showMenu();
+  });
+
+  ui.victoryReplayBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.start('training');
+  });
+
+  ui.victoryMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.showMenu();
   });
 
   ui.restartBtn.addEventListener('click', (e) => {
