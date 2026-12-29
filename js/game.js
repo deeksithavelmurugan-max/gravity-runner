@@ -174,6 +174,30 @@ class Game {
       }
     }
 
+    // Dangerous platform sections
+    for (const hz of this.world.hazardZones) {
+      const hTop = hz.surface === 'floor' ? CONFIG.FLOOR_Y - 8 : CONFIG.CEILING_Y;
+      const hBottom = hz.surface === 'floor' ? CONFIG.FLOOR_Y + 2 : CONFIG.CEILING_Y + 8;
+
+      if (bounds.right > hz.x + 2 && bounds.left < hz.x + hz.width - 2 && bounds.bottom > hTop && bounds.top < hBottom) {
+        this.endRun();
+        return;
+      }
+    }
+
+    // Laser barriers
+    for (const laser of this.world.lasers) {
+      if (
+        bounds.right > laser.x + 2 &&
+        bounds.left < laser.x + laser.width - 2 &&
+        bounds.bottom > laser.y1 &&
+        bounds.top < laser.y2
+      ) {
+        this.endRun();
+        return;
+      }
+    }
+
     // Orbs
     this.world.orbs = this.world.orbs.filter((orb) => {
       const dx = (bounds.left + bounds.right) / 2 - orb.x;

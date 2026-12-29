@@ -7,6 +7,8 @@ class World {
     this.scrollOffset = 0;
     this.segments = [];
     this.spikes = [];
+    this.lasers = [];
+    this.hazardZones = [];
     this.orbs = [];
     this.particles = [];
     this.shockwaves = [];
@@ -67,9 +69,15 @@ class World {
       const startX = this.nextFloorX + gap;
       this.segments.push({ x: startX, width, surface: 'floor' });
 
-      if (gap === 0 && width > 280 && Math.random() < 0.45) {
-        const spikeX = startX + width * 0.5;
-        this.spikes.push({ x: spikeX, surface: 'floor', size: 28 });
+      if (gap === 0 && width > 280) {
+        const roll = Math.random();
+        if (roll < 0.35) {
+          this.spikes.push({ x: startX + width * 0.5, surface: 'floor', size: 28 });
+        } else if (roll < 0.55) {
+          this.hazardZones.push({ x: startX + width * 0.32, width: 88, surface: 'floor' });
+        } else if (roll < 0.72) {
+          this.lasers.push({ x: startX + width * 0.55, y1: CONFIG.FLOOR_Y - 120, y2: CONFIG.FLOOR_Y, width: 10 });
+        }
       }
       if (Math.random() < 0.55) {
         this.orbs.push({ x: startX + width * 0.4, y: CONFIG.FLOOR_Y - 58, r: 9 });
@@ -84,9 +92,15 @@ class World {
       const startX = this.nextCeilingX + gap;
       this.segments.push({ x: startX, width, surface: 'ceiling' });
 
-      if (gap === 0 && width > 280 && Math.random() < 0.45) {
-        const spikeX = startX + width * 0.5;
-        this.spikes.push({ x: spikeX, surface: 'ceiling', size: 28 });
+      if (gap === 0 && width > 280) {
+        const roll = Math.random();
+        if (roll < 0.35) {
+          this.spikes.push({ x: startX + width * 0.5, surface: 'ceiling', size: 28 });
+        } else if (roll < 0.55) {
+          this.hazardZones.push({ x: startX + width * 0.36, width: 88, surface: 'ceiling' });
+        } else if (roll < 0.72) {
+          this.lasers.push({ x: startX + width * 0.45, y1: CONFIG.CEILING_Y, y2: CONFIG.CEILING_Y + 120, width: 10 });
+        }
       }
       if (Math.random() < 0.55) {
         this.orbs.push({ x: startX + width * 0.6, y: CONFIG.CEILING_Y + 58, r: 9 });
@@ -103,10 +117,14 @@ class World {
 
     for (const seg of this.segments) seg.x -= speed * dt;
     for (const spike of this.spikes) spike.x -= speed * dt;
+    for (const laser of this.lasers) laser.x -= speed * dt;
+    for (const hz of this.hazardZones) hz.x -= speed * dt;
     for (const orb of this.orbs) orb.x -= speed * dt;
 
     this.segments = this.segments.filter((s) => s.x + s.width > -50);
     this.spikes = this.spikes.filter((s) => s.x + s.size > -50);
+    this.lasers = this.lasers.filter((l) => l.x + l.width > -50);
+    this.hazardZones = this.hazardZones.filter((h) => h.x + h.width > -50);
     this.orbs = this.orbs.filter((o) => o.x + o.r > -50);
 
     for (const p of this.particles) {
@@ -251,6 +269,37 @@ class World {
   draw(ctx) {
     this.drawBackground(ctx);
     this.drawPlatforms(ctx);
+
+    // Dangerous electrified platform sections
+    for (const hz of this.hazardZones) {
+      const hy = hz.surface === 'floor' ? CONFIG.FLOOR_Y - 6 : CONFIG.CEILING_Y;
+      ctx.save();
+      ctx.shadowColor = CONFIG.COLORS.spikeGlow;
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = CONFIG.COLORS.spike;
+      ctx.fillRect(hz.x, hy, hz.width, 6);
+      ctx.fillStyle = '#fde047';
+      for (let sx = hz.x + 6; sx < hz.x + hz.width - 8; sx += 16) {
+        ctx.fillRect(sx, hy + 1, 7, 4);
+      }
+      ctx.restore();
+    }
+
+    // Vertical laser barriers
+    for (const laser of this.lasers) {
+      ctx.save();
+      ctx.shadowColor = CONFIG.COLORS.spikeGlow;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.fillRect(laser.x, laser.y1, laser.width, laser.y2 - laser.y1);
+      ctx.fillStyle = '#ffe4e6';
+      ctx.fillRect(laser.x + 3, laser.y1, laser.width - 6, laser.y2 - laser.y1);
+      // Emitter caps
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(laser.x - 4, laser.y1 - 4, laser.width + 8, 8);
+      ctx.fillRect(laser.x - 4, laser.y2 - 4, laser.width + 8, 8);
+      ctx.restore();
+    }
 
     // Spikes with glow and base plate
     for (const spike of this.spikes) {
