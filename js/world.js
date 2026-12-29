@@ -25,10 +25,12 @@ class World {
     }));
 
     // Safe starting runway on both floor and ceiling
-    this.segments.push({ x: 0, width: 1100, surface: 'floor' });
-    this.segments.push({ x: 0, width: 1100, surface: 'ceiling' });
-    this.nextFloorX = 1100;
-    this.nextCeilingX = 1100;
+    this.segments.push({ x: 0, width: 960, surface: 'floor' });
+    this.segments.push({ x: 0, width: 960, surface: 'ceiling' });
+    this.nextFloorX = 960;
+    this.nextCeilingX = 960;
+    this.lastFloorHadGap = false;
+    this.lastCeilingHadGap = false;
   }
 
   spawnParticles(x, y, color, count = 10) {
@@ -64,10 +66,12 @@ class World {
 
   ensureSegments() {
     while (this.nextFloorX < CONFIG.WIDTH + 400) {
-      const gap = Math.random() < 0.35 ? 110 + Math.random() * 90 : 0;
-      const width = 220 + Math.random() * 260;
+      const allowGap = !this.lastCeilingHadGap && !this.lastFloorHadGap;
+      const gap = allowGap && Math.random() < 0.45 ? 140 + Math.random() * 110 : 0;
+      const width = 220 + Math.random() * 240;
       const startX = this.nextFloorX + gap;
       this.segments.push({ x: startX, width, surface: 'floor' });
+      this.lastFloorHadGap = gap > 0;
 
       if (gap === 0 && width > 280) {
         const roll = Math.random();
@@ -87,10 +91,12 @@ class World {
     }
 
     while (this.nextCeilingX < CONFIG.WIDTH + 400) {
-      const gap = Math.random() < 0.35 ? 110 + Math.random() * 90 : 0;
-      const width = 220 + Math.random() * 260;
+      const allowGap = !this.lastFloorHadGap && !this.lastCeilingHadGap;
+      const gap = allowGap && Math.random() < 0.45 ? 140 + Math.random() * 110 : 0;
+      const width = 220 + Math.random() * 240;
       const startX = this.nextCeilingX + gap;
       this.segments.push({ x: startX, width, surface: 'ceiling' });
+      this.lastCeilingHadGap = gap > 0;
 
       if (gap === 0 && width > 280) {
         const roll = Math.random();
