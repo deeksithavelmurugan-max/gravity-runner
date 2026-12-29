@@ -83,6 +83,11 @@ class Game {
   }
 
   start(mode = 'training') {
+    const levelNum = mode === 'level3' ? 3 : mode === 'endless' ? 2 : 1;
+    if (!this.progress.unlocked[levelNum]) {
+      return;
+    }
+
     this.input.clear();
     this.mode = mode;
     this.player.reset();
