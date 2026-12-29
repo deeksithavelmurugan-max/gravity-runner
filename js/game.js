@@ -12,6 +12,8 @@ class Game {
     this.mode = 'training'; // 'training' | 'endless'
     this.score = 0;
     this.bonusScore = 0;
+    this.flipCombo = 0;
+    this.flipComboTimer = 0;
     this.timeRemaining = 60;
     this.deathTimer = 0;
     this.bestScore = Number(localStorage.getItem('gravityRunnerBest') || 0);
@@ -61,6 +63,8 @@ class Game {
     }
     this.score = 0;
     this.bonusScore = 0;
+    this.flipCombo = 0;
+    this.flipComboTimer = 0;
     this.timeRemaining = 60;
     this.state = 'playing';
 
@@ -116,6 +120,16 @@ class Game {
   flipGravity() {
     if (this.state !== 'playing') return;
     if (!this.player.flipGravity()) return;
+
+    // Gravity switch sequence combo bonus
+    if (this.flipComboTimer > 0) {
+      this.flipCombo = Math.min(5, this.flipCombo + 1);
+      this.bonusScore += this.flipCombo * 10;
+    } else {
+      this.flipCombo = 1;
+    }
+    this.flipComboTimer = 2.5;
+
     const color = this.player.gravityDir === 1 ? CONFIG.COLORS.player : CONFIG.COLORS.playerFlipped;
     this.world.spawnGravityFlipEffect(
       this.player.x + this.player.width / 2,
@@ -294,6 +308,22 @@ class Game {
     this.ui.gravityValue.className = `hud-value ${isDown ? 'hud-grav-down' : 'hud-grav-up'}`;
   }
 
+  rewardAvoidedObstacles() {
+    const pLeft = this.player.x;
+    const check = (items, getRight) => {
+      for (const item of items) {
+        if (!item.passed && getRight(item) < pLeft) {
+          item.passed = true;
+          this.bonusScore += 15;
+        }
+      }
+    };
+    check(this.world.spikes, (s) => s.x + s.size);
+    check(this.world.hazardZones, (h) => h.x + h.width);
+    check(this.world.lasers, (l) => l.x + l.width);
+    check(this.world.movingBlockers, (m) => m.x + m.width);
+  }
+
   update(dt) {
     if (this.state === 'dying') {
       this.world.update(dt, 0);
@@ -310,9 +340,15 @@ class Game {
       return;
     }
 
+    if (this.flipComboTimer > 0) {
+      this.flipComboTimer = Math.max(0, this.flipComboTimer - dt);
+      if (this.flipComboTimer === 0) this.flipCombo = 0;
+    }
+
     if (this.mode === 'training') {
       this.world.update(dt, 0);
       this.player.update(dt, CONFIG.BASE_SPEED * 0.7);
+      this.rewardAvoidedObstacles();
       this.score = this.bonusScore;
       this.updateHUD();
       return;
@@ -327,6 +363,7 @@ class Game {
     this.speed = Math.min(CONFIG.MAX_SPEED, this.speed + CONFIG.SPEED_RAMP * dt);
     this.world.update(dt, this.speed);
     this.player.update(dt, this.speed);
+    this.rewardAvoidedObstacles();
 
     this.score = Math.floor(this.world.scrollOffset / 18) + this.bonusScore;
     this.updateHUD();
