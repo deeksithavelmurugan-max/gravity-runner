@@ -80,11 +80,10 @@ class Game {
     if (this.state !== 'playing') return;
     this.player.flipGravity();
     const color = this.player.gravityDir === 1 ? CONFIG.COLORS.player : CONFIG.COLORS.playerFlipped;
-    this.world.spawnParticles(
-      this.player.x + this.player.size / 2,
-      this.player.y + this.player.size / 2,
-      color,
-      8
+    this.world.spawnGravityFlipEffect(
+      this.player.x + this.player.width / 2,
+      this.player.y + this.player.height / 2,
+      color
     );
   }
 

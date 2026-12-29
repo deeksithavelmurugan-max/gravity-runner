@@ -9,6 +9,8 @@ class World {
     this.spikes = [];
     this.orbs = [];
     this.particles = [];
+    this.shockwaves = [];
+    this.flipFlash = { alpha: 0, color: CONFIG.COLORS.player };
     this.nextSpawnX = 0;
 
     // Deterministic starfield for futuristic atmosphere
@@ -42,6 +44,20 @@ class World {
         color,
       });
     }
+  }
+
+  spawnGravityFlipEffect(x, y, color) {
+    this.spawnParticles(x, y, color, 14);
+    this.shockwaves.push({
+      x,
+      y,
+      radius: 10,
+      maxRadius: 68,
+      life: 0.35,
+      maxLife: 0.35,
+      color,
+    });
+    this.flipFlash = { alpha: 0.22, color };
   }
 
   ensureSegments() {
@@ -99,6 +115,17 @@ class World {
       p.life -= dt;
     }
     this.particles = this.particles.filter((p) => p.life > 0);
+
+    for (const sw of this.shockwaves) {
+      sw.life -= dt;
+      const progress = 1 - Math.max(0, sw.life / sw.maxLife);
+      sw.radius = 10 + (sw.maxRadius - 10) * progress;
+    }
+    this.shockwaves = this.shockwaves.filter((sw) => sw.life > 0);
+
+    if (this.flipFlash.alpha > 0) {
+      this.flipFlash.alpha = Math.max(0, this.flipFlash.alpha - dt * 0.9);
+    }
 
     this.ensureSegments();
   }
@@ -262,6 +289,29 @@ class World {
       ctx.beginPath();
       ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // Shockwave rings on gravity flip
+    for (const sw of this.shockwaves) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = sw.color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subtle energy flash overlay on gravity flip
+    if (this.flipFlash.alpha > 0) {
+      ctx.save();
+      ctx.globalAlpha = this.flipFlash.alpha;
+      ctx.fillStyle = this.flipFlash.color;
+      ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
       ctx.restore();
     }
 
