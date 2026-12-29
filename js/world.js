@@ -11,6 +11,15 @@ class World {
     this.particles = [];
     this.nextSpawnX = 0;
 
+    // Deterministic starfield for futuristic atmosphere
+    this.stars = Array.from({ length: 42 }, (_, i) => ({
+      x: (i * 97) % CONFIG.WIDTH,
+      y: CONFIG.CEILING_Y + 20 + ((i * 53) % (CONFIG.FLOOR_Y - CONFIG.CEILING_Y - 40)),
+      size: 1 + (i % 3),
+      speed: 0.08 + (i % 4) * 0.03,
+      alpha: 0.25 + (i % 5) * 0.14,
+    }));
+
     // Safe starting runway on both floor and ceiling
     this.segments.push({ x: 0, width: 1100, surface: 'floor' });
     this.segments.push({ x: 0, width: 1100, surface: 'ceiling' });
@@ -94,19 +103,67 @@ class World {
     this.ensureSegments();
   }
 
-  draw(ctx) {
-    // Background gradient
+  drawBackground(ctx) {
+    // Deep futuristic sky gradient
     const bg = ctx.createLinearGradient(0, 0, 0, CONFIG.HEIGHT);
     bg.addColorStop(0, CONFIG.COLORS.skyTop);
+    bg.addColorStop(0.5, CONFIG.COLORS.skyMid);
     bg.addColorStop(1, CONFIG.COLORS.skyBottom);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
 
-    // Subtle parallax grid
+    // Subtle ambient horizon band
+    const horizon = ctx.createLinearGradient(0, CONFIG.HEIGHT * 0.3, 0, CONFIG.HEIGHT * 0.7);
+    horizon.addColorStop(0, 'rgba(34, 211, 238, 0)');
+    horizon.addColorStop(0.5, CONFIG.COLORS.horizonGlow);
+    horizon.addColorStop(1, 'rgba(168, 85, 247, 0)');
+    ctx.fillStyle = horizon;
+    ctx.fillRect(0, CONFIG.HEIGHT * 0.25, CONFIG.WIDTH, CONFIG.HEIGHT * 0.5);
+
+    // Parallax starfield / data motes
+    for (const star of this.stars) {
+      const sx = ((star.x - this.scrollOffset * star.speed) % CONFIG.WIDTH + CONFIG.WIDTH) % CONFIG.WIDTH;
+      ctx.fillStyle = CONFIG.COLORS.star;
+      ctx.globalAlpha = star.alpha;
+      ctx.fillRect(sx, star.y, star.size, star.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // Far skyline silhouettes (slow parallax)
+    const farSpan = 120;
+    const farOffset = -(this.scrollOffset * 0.14) % farSpan;
+    ctx.fillStyle = CONFIG.COLORS.skylineFar;
+    for (let i = -1; i < Math.ceil(CONFIG.WIDTH / farSpan) + 2; i++) {
+      const bx = farOffset + i * farSpan;
+      const seed = Math.abs(Math.floor(this.scrollOffset * 0.14 / farSpan) + i);
+      const bh = 90 + (seed * 37) % 130;
+      const bw = 64 + (seed * 19) % 44;
+      const by = CONFIG.FLOOR_Y - bh;
+      ctx.fillRect(bx, by, bw, bh);
+
+      // Lit window strips
+      ctx.fillStyle = seed % 2 === 0 ? CONFIG.COLORS.windowCyan : CONFIG.COLORS.windowViolet;
+      for (let wy = by + 16; wy < CONFIG.FLOOR_Y - 24; wy += 22) {
+        ctx.fillRect(bx + 10, wy, bw - 20, 3);
+      }
+      ctx.fillStyle = CONFIG.COLORS.skylineFar;
+    }
+
+    // Mid-ground structural pillars (medium parallax)
+    const pillarSpan = 260;
+    const pillarOffset = -(this.scrollOffset * 0.28) % pillarSpan;
+    for (let x = pillarOffset - pillarSpan; x < CONFIG.WIDTH + pillarSpan; x += pillarSpan) {
+      ctx.fillStyle = CONFIG.COLORS.skylineMid;
+      ctx.fillRect(x, CONFIG.CEILING_Y, 26, CONFIG.FLOOR_Y - CONFIG.CEILING_Y);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.fillRect(x + 12, CONFIG.CEILING_Y, 2, CONFIG.FLOOR_Y - CONFIG.CEILING_Y);
+    }
+
+    // Subtle parallax tech grid
     ctx.strokeStyle = CONFIG.COLORS.grid;
     ctx.lineWidth = 1;
     const gridSize = 48;
-    const offsetX = -(this.scrollOffset * 0.4) % gridSize;
+    const offsetX = -(this.scrollOffset * 0.42) % gridSize;
     for (let x = offsetX; x < CONFIG.WIDTH; x += gridSize) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
@@ -119,21 +176,61 @@ class World {
       ctx.lineTo(CONFIG.WIDTH, y);
       ctx.stroke();
     }
+  }
 
-    // Platforms
+  drawPlatforms(ctx) {
     for (const seg of this.segments) {
-      const y = seg.surface === 'floor' ? CONFIG.FLOOR_Y : 0;
+      const isFloor = seg.surface === 'floor';
+      const y = isFloor ? CONFIG.FLOOR_Y : 0;
+      const edgeColor = isFloor ? CONFIG.COLORS.platformEdge : CONFIG.COLORS.platformEdgeAlt;
+
+      // Base body
       ctx.fillStyle = CONFIG.COLORS.platform;
       ctx.fillRect(seg.x, y, seg.width, CONFIG.PLATFORM_THICKNESS);
 
-      ctx.fillStyle = CONFIG.COLORS.platformEdge;
-      const edgeY = seg.surface === 'floor' ? CONFIG.FLOOR_Y : CONFIG.CEILING_Y - 4;
-      ctx.fillRect(seg.x, edgeY, seg.width, 4);
-    }
+      // Recessed metallic panels & vertical ribs
+      ctx.fillStyle = CONFIG.COLORS.platformPanel;
+      for (let px = seg.x + 14; px < seg.x + seg.width - 24; px += 64) {
+        const panelW = Math.min(44, seg.x + seg.width - 14 - px);
+        if (panelW > 8) {
+          const panelY = isFloor ? y + 14 : y + 10;
+          ctx.fillRect(px, panelY, panelW, CONFIG.PLATFORM_THICKNESS - 24);
+          ctx.fillStyle = CONFIG.COLORS.platformRib;
+          ctx.fillRect(px + panelW - 2, y + 6, 2, CONFIG.PLATFORM_THICKNESS - 12);
+          ctx.fillStyle = CONFIG.COLORS.platformPanel;
+        }
+      }
 
-    // Spikes
-    ctx.fillStyle = CONFIG.COLORS.spike;
+      // Soft neon edge glow into the corridor
+      const glow = isFloor
+        ? ctx.createLinearGradient(0, CONFIG.FLOOR_Y - 14, 0, CONFIG.FLOOR_Y)
+        : ctx.createLinearGradient(0, CONFIG.CEILING_Y, 0, CONFIG.CEILING_Y + 14);
+      glow.addColorStop(0, isFloor ? 'rgba(34, 211, 238, 0)' : 'rgba(168, 85, 247, 0.25)');
+      glow.addColorStop(1, isFloor ? 'rgba(34, 211, 238, 0.25)' : 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(seg.x, isFloor ? CONFIG.FLOOR_Y - 14 : CONFIG.CEILING_Y, seg.width, 14);
+
+      // Crisp glowing neon rail
+      ctx.save();
+      ctx.shadowColor = edgeColor;
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = edgeColor;
+      const edgeY = isFloor ? CONFIG.FLOOR_Y : CONFIG.CEILING_Y - 4;
+      ctx.fillRect(seg.x, edgeY, seg.width, 4);
+      ctx.restore();
+    }
+  }
+
+  draw(ctx) {
+    this.drawBackground(ctx);
+    this.drawPlatforms(ctx);
+
+    // Spikes with glow and base plate
     for (const spike of this.spikes) {
+      ctx.save();
+      ctx.shadowColor = CONFIG.COLORS.spikeGlow;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = CONFIG.COLORS.spike;
       ctx.beginPath();
       if (spike.surface === 'floor') {
         ctx.moveTo(spike.x, CONFIG.FLOOR_Y);
@@ -146,13 +243,21 @@ class World {
       }
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
     }
 
-    // Energy orbs
+    // Energy orbs with pulsing outer ring
+    const pulse = 1 + Math.sin(this.scrollOffset * 0.015) * 0.18;
     for (const orb of this.orbs) {
       ctx.save();
+      ctx.strokeStyle = CONFIG.COLORS.orbGlow;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, orb.r * 1.45 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+
       ctx.shadowColor = CONFIG.COLORS.orb;
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 14;
       ctx.fillStyle = CONFIG.COLORS.orb;
       ctx.beginPath();
       ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
