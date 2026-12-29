@@ -1,8 +1,9 @@
 class Game {
-  constructor(canvas, ui) {
+  constructor(canvas, ui, input) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.ui = ui;
+    this.input = input;
 
     this.player = new Player();
     this.world = new World();
@@ -18,6 +19,13 @@ class Game {
     this.ui.bestValue.textContent = this.bestScore;
     this.resizeCanvas();
     this.render();
+    this.startLoop();
+  }
+
+  startLoop() {
+    if (this.rafId) return;
+    this.lastTime = performance.now();
+    this.rafId = requestAnimationFrame((t) => this.loop(t));
   }
 
   resizeCanvas() {
@@ -35,6 +43,7 @@ class Game {
   }
 
   start() {
+    this.input.clear();
     this.player.reset();
     this.world.reset();
     this.score = 0;
@@ -45,9 +54,23 @@ class Game {
     this.ui.startOverlay.classList.remove('visible');
     this.ui.gameOverOverlay.classList.remove('visible');
 
-    this.lastTime = performance.now();
-    if (!this.rafId) {
-      this.rafId = requestAnimationFrame((t) => this.loop(t));
+    this.startLoop();
+  }
+
+  processInput() {
+    const actions = this.input.consumeActions();
+    for (const action of actions) {
+      if (action === 'primary') {
+        if (this.state === 'idle' || this.state === 'gameover') {
+          this.start();
+        } else if (this.state === 'playing') {
+          this.flipGravity();
+        }
+      } else if (action === 'flip' && this.state === 'playing') {
+        this.flipGravity();
+      } else if (action === 'restart' && this.state !== 'idle') {
+        this.start();
+      }
     }
   }
 
@@ -141,6 +164,12 @@ class Game {
     });
   }
 
+  detectCollisions() {
+    if (this.state !== 'playing') return;
+    this.resolvePlatformCollisions();
+    this.checkHazardsAndOrbs();
+  }
+
   update(dt) {
     if (this.state !== 'playing') {
       this.world.update(dt, this.state === 'idle' ? 120 : 0);
@@ -150,8 +179,6 @@ class Game {
     this.speed = Math.min(CONFIG.MAX_SPEED, this.speed + CONFIG.SPEED_RAMP * dt);
     this.world.update(dt, this.speed);
     this.player.update(dt);
-    this.resolvePlatformCollisions();
-    this.checkHazardsAndOrbs();
 
     this.score = Math.floor(this.world.scrollOffset / 18) + this.bonusScore;
     this.ui.scoreValue.textContent = this.score;
@@ -164,10 +191,12 @@ class Game {
   }
 
   loop(timestamp) {
-    const dt = Math.min(0.05, (timestamp - this.lastTime) / 1000);
+    const dt = Math.min(0.05, Math.max(0, (timestamp - this.lastTime) / 1000));
     this.lastTime = timestamp;
 
+    this.processInput();
     this.update(dt);
+    this.detectCollisions();
     this.render();
 
     this.rafId = requestAnimationFrame((t) => this.loop(t));

@@ -14,7 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
     restartBtn: document.getElementById('restartBtn'),
   };
 
-  const game = new Game(canvas, ui);
+  const input = new InputHandler(gameContainer);
+  const game = new Game(canvas, ui, input);
 
   window.addEventListener('resize', () => {
     game.resizeCanvas();
@@ -29,24 +30,5 @@ document.addEventListener('DOMContentLoaded', () => {
   ui.restartBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     game.start();
-  });
-
-  gameContainer.addEventListener('pointerdown', () => {
-    if (game.state === 'playing') {
-      game.flipGravity();
-    }
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW'].includes(e.code)) {
-      e.preventDefault();
-      if (game.state === 'idle' || game.state === 'gameover') {
-        game.start();
-      } else {
-        game.flipGravity();
-      }
-    } else if (e.code === 'KeyR' && game.state !== 'idle') {
-      game.start();
-    }
   });
 });
