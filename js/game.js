@@ -8,9 +8,10 @@ class Game {
     this.player = new Player();
     this.world = new World();
 
-    this.state = 'idle'; // 'idle' | 'playing' | 'gameover'
+    this.state = 'idle'; // 'idle' | 'dying' | 'playing' | 'gameover'
     this.score = 0;
     this.bonusScore = 0;
+    this.deathTimer = 0;
     this.bestScore = Number(localStorage.getItem('gravityRunnerBest') || 0);
     this.speed = CONFIG.BASE_SPEED;
     this.lastTime = 0;
@@ -88,13 +89,15 @@ class Game {
   }
 
   endRun() {
-    this.state = 'gameover';
-    this.world.spawnParticles(
-      this.player.x + this.player.size / 2,
-      this.player.y + this.player.size / 2,
-      CONFIG.COLORS.spike,
-      20
-    );
+    if (this.state !== 'playing') return;
+    this.state = 'dying';
+    this.deathTimer = 0.4;
+    this.player.alive = false;
+
+    const cx = this.player.x + this.player.width / 2;
+    const cy = this.player.y + this.player.height / 2;
+    this.world.spawnGravityFlipEffect(cx, cy, CONFIG.COLORS.spike);
+    this.world.spawnParticles(cx, cy, CONFIG.COLORS.orb, 16);
 
     if (this.score > this.bestScore) {
       this.bestScore = this.score;
@@ -104,7 +107,6 @@ class Game {
     this.ui.bestValue.textContent = this.bestScore;
     this.ui.finalScore.textContent = this.score;
     this.ui.finalBest.textContent = this.bestScore;
-    this.ui.gameOverOverlay.classList.add('visible');
   }
 
   resolvePlatformCollisions() {
@@ -232,6 +234,16 @@ class Game {
   }
 
   update(dt) {
+    if (this.state === 'dying') {
+      this.world.update(dt, 0);
+      this.deathTimer -= dt;
+      if (this.deathTimer <= 0) {
+        this.state = 'gameover';
+        this.ui.gameOverOverlay.classList.add('visible');
+      }
+      return;
+    }
+
     if (this.state !== 'playing') {
       this.world.update(dt, this.state === 'idle' ? 120 : 0);
       return;

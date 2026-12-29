@@ -37,6 +37,7 @@ class Player {
     this.isFalling = false;
 
     // Animation state
+    this.alive = true;
     this.runCycle = 0;
     this.trail = [];
   }
@@ -137,6 +138,7 @@ class Player {
   }
 
   draw(ctx) {
+    if (!this.alive) return;
     const accent = this.gravityDir === 1 ? CONFIG.COLORS.player : CONFIG.COLORS.playerFlipped;
 
     // Motion trail
