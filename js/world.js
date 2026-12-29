@@ -14,6 +14,7 @@ class World {
     this.particles = [];
     this.shockwaves = [];
     this.flipFlash = { alpha: 0, color: CONFIG.COLORS.player };
+    this.goal = null;
     this.nextSpawnX = 0;
 
     // Deterministic starfield for futuristic atmosphere
@@ -63,6 +64,26 @@ class World {
       color,
     });
     this.flipFlash = { alpha: 0.22, color };
+  }
+
+  loadTrainingStage() {
+    this.reset();
+    this.segments = [
+      // Safe floor left & right with a forgiving central gap to practice flipping
+      { x: 0, width: 320, surface: 'floor' },
+      { x: 490, width: 470, surface: 'floor' },
+      // Safe ceiling spanning the entire stage
+      { x: 0, width: 960, surface: 'ceiling' },
+    ];
+    this.spikes = [
+      { x: 640, surface: 'floor', size: 28 },
+    ];
+    this.orbs = [
+      { x: 250, y: CONFIG.FLOOR_Y - 52, r: 9 },
+      { x: 405, y: CONFIG.CEILING_Y + 52, r: 9 },
+      { x: 740, y: CONFIG.FLOOR_Y - 52, r: 9 },
+    ];
+    this.goal = { x: 875, y: CONFIG.FLOOR_Y - 84, width: 36, height: 84 };
   }
 
   ensureSegments() {
@@ -207,7 +228,9 @@ class World {
       this.flipFlash.alpha = Math.max(0, this.flipFlash.alpha - dt * 0.9);
     }
 
-    this.ensureSegments();
+    if (!this.goal) {
+      this.ensureSegments();
+    }
   }
 
   drawBackground(ctx) {
@@ -445,6 +468,29 @@ class World {
       ctx.globalAlpha = this.flipFlash.alpha;
       ctx.fillStyle = this.flipFlash.color;
       ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+      ctx.restore();
+    }
+
+    // Training stage goal portal
+    if (this.goal) {
+      const g = this.goal;
+      const gPulse = 0.7 + Math.sin(performance.now() * 0.008) * 0.3;
+      ctx.save();
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 18 * gPulse;
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(g.x, g.y, g.width, g.height, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('GOAL', g.x + g.width / 2, g.y - 10);
       ctx.restore();
     }
 

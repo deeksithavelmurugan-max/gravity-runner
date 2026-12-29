@@ -9,6 +9,7 @@ class Game {
     this.world = new World();
 
     this.state = 'idle'; // 'idle' | 'dying' | 'playing' | 'gameover'
+    this.mode = 'training'; // 'training' | 'endless'
     this.score = 0;
     this.bonusScore = 0;
     this.deathTimer = 0;
@@ -43,13 +44,22 @@ class Game {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  start() {
+  start(mode = 'training') {
     this.input.clear();
+    this.mode = mode;
     this.player.reset();
-    this.world.reset();
+    if (mode === 'training') {
+      this.world.loadTrainingStage();
+      this.player.x = 90;
+      this.player.maxX = CONFIG.WIDTH - 48 - this.player.width;
+      this.speed = 0;
+    } else {
+      this.world.reset();
+      this.player.maxX = CONFIG.WIDTH * 0.62 - this.player.width;
+      this.speed = CONFIG.BASE_SPEED;
+    }
     this.score = 0;
     this.bonusScore = 0;
-    this.speed = CONFIG.BASE_SPEED;
     this.state = 'playing';
 
     this.ui.startOverlay.classList.remove('visible');
@@ -213,6 +223,20 @@ class Game {
       }
     }
 
+    // Training stage goal portal
+    if (this.mode === 'training' && this.world.goal) {
+      const g = this.world.goal;
+      if (
+        bounds.right > g.x &&
+        bounds.left < g.x + g.width &&
+        bounds.bottom > g.y &&
+        bounds.top < g.y + g.height
+      ) {
+        this.start('endless');
+        return;
+      }
+    }
+
     // Orbs
     this.world.orbs = this.world.orbs.filter((orb) => {
       const dx = (bounds.left + bounds.right) / 2 - orb.x;
@@ -246,6 +270,15 @@ class Game {
 
     if (this.state !== 'playing') {
       this.world.update(dt, this.state === 'idle' ? 120 : 0);
+      return;
+    }
+
+    if (this.mode === 'training') {
+      this.world.update(dt, 0);
+      this.player.update(dt, CONFIG.BASE_SPEED * 0.7);
+      this.score = this.bonusScore;
+      this.ui.scoreValue.textContent = this.score;
+      this.ui.speedValue.textContent = 'LVL 1';
       return;
     }
 
