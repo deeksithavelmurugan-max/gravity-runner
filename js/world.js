@@ -113,6 +113,8 @@ class World {
       { x: 1240, width: 90, surface: 'floor' },
     ];
     this.lasers = [
+      // Alternating laser gates requiring precise floor/ceiling switches (always leaves safe lane opposite)
+      { x: 640, y1: CONFIG.FLOOR_Y - 120, y2: CONFIG.FLOOR_Y, width: 10 },
       { x: 1090, y1: CONFIG.CEILING_Y, y2: CONFIG.CEILING_Y + 125, width: 10 },
     ];
     this.movingBlockers = [
@@ -121,11 +123,11 @@ class World {
         x: 750,
         y: CONFIG.CEILING_Y + 70,
         width: 28,
-        height: 68,
-        speed: 170,
+        height: 64,
+        speed: 205,
         dir: 1,
-        minY: CONFIG.CEILING_Y + 12,
-        maxY: CONFIG.FLOOR_Y - 80,
+        minY: CONFIG.CEILING_Y + 14,
+        maxY: CONFIG.FLOOR_Y - 78,
       },
       {
         axis: 'x',
@@ -137,7 +139,7 @@ class World {
         y: CONFIG.CEILING_Y + (CONFIG.FLOOR_Y - CONFIG.CEILING_Y) * 0.5 - 15,
         width: 68,
         height: 30,
-        speed: 145,
+        speed: 175,
         dir: -1,
       },
     ];
@@ -179,11 +181,11 @@ class World {
               x: startX + width * 0.55,
               y: CONFIG.CEILING_Y + 80,
               width: 28,
-              height: 68,
-              speed: 130 + Math.random() * 80,
+              height: 64,
+              speed: 165 + Math.random() * 85,
               dir: Math.random() < 0.5 ? 1 : -1,
-              minY: CONFIG.CEILING_Y + 12,
-              maxY: CONFIG.FLOOR_Y - 80,
+              minY: CONFIG.CEILING_Y + 14,
+              maxY: CONFIG.FLOOR_Y - 78,
             });
           } else {
             this.movingBlockers.push({
@@ -196,7 +198,7 @@ class World {
               y: CONFIG.CEILING_Y + (CONFIG.FLOOR_Y - CONFIG.CEILING_Y) * 0.5 - 16,
               width: 68,
               height: 30,
-              speed: 110 + Math.random() * 70,
+              speed: 140 + Math.random() * 75,
               dir: Math.random() < 0.5 ? 1 : -1,
             });
           }
