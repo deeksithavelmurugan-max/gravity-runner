@@ -198,6 +198,19 @@ class Game {
       }
     }
 
+    // Moving blockers
+    for (const mb of this.world.movingBlockers) {
+      if (
+        bounds.right > mb.x + 2 &&
+        bounds.left < mb.x + mb.width - 2 &&
+        bounds.bottom > mb.y + 2 &&
+        bounds.top < mb.y + mb.height - 2
+      ) {
+        this.endRun();
+        return;
+      }
+    }
+
     // Orbs
     this.world.orbs = this.world.orbs.filter((orb) => {
       const dx = (bounds.left + bounds.right) / 2 - orb.x;

@@ -9,6 +9,7 @@ class World {
     this.spikes = [];
     this.lasers = [];
     this.hazardZones = [];
+    this.movingBlockers = [];
     this.orbs = [];
     this.particles = [];
     this.shockwaves = [];
@@ -81,6 +82,35 @@ class World {
           this.hazardZones.push({ x: startX + width * 0.32, width: 88, surface: 'floor' });
         } else if (roll < 0.72) {
           this.lasers.push({ x: startX + width * 0.55, y1: CONFIG.FLOOR_Y - 120, y2: CONFIG.FLOOR_Y, width: 10 });
+        } else if (roll < 0.9) {
+          const isVertical = Math.random() < 0.55;
+          if (isVertical) {
+            this.movingBlockers.push({
+              axis: 'y',
+              x: startX + width * 0.55,
+              y: CONFIG.CEILING_Y + 80,
+              width: 28,
+              height: 68,
+              speed: 130 + Math.random() * 80,
+              dir: Math.random() < 0.5 ? 1 : -1,
+              minY: CONFIG.CEILING_Y + 12,
+              maxY: CONFIG.FLOOR_Y - 80,
+            });
+          } else {
+            this.movingBlockers.push({
+              axis: 'x',
+              x: startX + width * 0.5,
+              anchorX: startX + width * 0.5,
+              offsetX: 0,
+              minOffset: -65,
+              maxOffset: 65,
+              y: CONFIG.CEILING_Y + (CONFIG.FLOOR_Y - CONFIG.CEILING_Y) * 0.5 - 16,
+              width: 68,
+              height: 30,
+              speed: 110 + Math.random() * 70,
+              dir: Math.random() < 0.5 ? 1 : -1,
+            });
+          }
         }
       }
       if (Math.random() < 0.55) {
@@ -127,10 +157,36 @@ class World {
     for (const hz of this.hazardZones) hz.x -= speed * dt;
     for (const orb of this.orbs) orb.x -= speed * dt;
 
+    for (const mb of this.movingBlockers) {
+      if (mb.axis === 'y') {
+        mb.x -= speed * dt;
+        mb.y += mb.dir * mb.speed * dt;
+        if (mb.y <= mb.minY) {
+          mb.y = mb.minY;
+          mb.dir = 1;
+        } else if (mb.y >= mb.maxY) {
+          mb.y = mb.maxY;
+          mb.dir = -1;
+        }
+      } else {
+        mb.anchorX -= speed * dt;
+        mb.offsetX += mb.dir * mb.speed * dt;
+        if (mb.offsetX <= mb.minOffset) {
+          mb.offsetX = mb.minOffset;
+          mb.dir = 1;
+        } else if (mb.offsetX >= mb.maxOffset) {
+          mb.offsetX = mb.maxOffset;
+          mb.dir = -1;
+        }
+        mb.x = mb.anchorX + mb.offsetX;
+      }
+    }
+
     this.segments = this.segments.filter((s) => s.x + s.width > -50);
     this.spikes = this.spikes.filter((s) => s.x + s.size > -50);
     this.lasers = this.lasers.filter((l) => l.x + l.width > -50);
     this.hazardZones = this.hazardZones.filter((h) => h.x + h.width > -50);
+    this.movingBlockers = this.movingBlockers.filter((mb) => mb.x + mb.width > -120);
     this.orbs = this.orbs.filter((o) => o.x + o.r > -50);
 
     for (const p of this.particles) {
@@ -304,6 +360,25 @@ class World {
       ctx.fillStyle = '#475569';
       ctx.fillRect(laser.x - 4, laser.y1 - 4, laser.width + 8, 8);
       ctx.fillRect(laser.x - 4, laser.y2 - 4, laser.width + 8, 8);
+      ctx.restore();
+    }
+
+    // Moving blockers (vertical & horizontal patrolling barriers)
+    for (const mb of this.movingBlockers) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(249, 115, 22, 0.55)';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(mb.x, mb.y, mb.width, mb.height, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner warning core
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(mb.x + 6, mb.y + 6, mb.width - 12, mb.height - 12);
       ctx.restore();
     }
 
