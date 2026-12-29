@@ -31,6 +31,7 @@ class Player {
     this.maxFallSpeed = 980;
     this.flipImpulse = 160;
     this.grounded = true;
+    this.isFalling = false;
 
     // Animation state
     this.runCycle = 0;
@@ -77,6 +78,17 @@ class Player {
     if (this.vy < -this.maxFallSpeed) this.vy = -this.maxFallSpeed;
 
     this.y += this.vy * dt;
+    this.isFalling = !this.grounded && Math.sign(this.vy) === this.gravityDir;
+
+    // Vertical boundary safety limit (allows gap fall-out detection while preventing runaway coordinates)
+    const verticalLimit = 120;
+    if (this.y < -verticalLimit) {
+      this.y = -verticalLimit;
+      this.vy = 0;
+    } else if (this.y > CONFIG.HEIGHT + verticalLimit) {
+      this.y = CONFIG.HEIGHT + verticalLimit;
+      this.vy = 0;
+    }
 
     // Advance running stride animation faster as speed increases
     if (this.grounded) {
