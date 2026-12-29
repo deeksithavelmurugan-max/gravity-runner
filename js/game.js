@@ -54,7 +54,7 @@ class Game {
       this.player.maxX = CONFIG.WIDTH - 48 - this.player.width;
       this.speed = 0;
     } else {
-      this.world.reset();
+      this.world.loadLevel2Intro();
       this.player.maxX = CONFIG.WIDTH * 0.62 - this.player.width;
       this.speed = CONFIG.BASE_SPEED;
     }

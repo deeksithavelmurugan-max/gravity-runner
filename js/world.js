@@ -90,6 +90,70 @@ class World {
     this.goal = { x: 875, y: CONFIG.FLOOR_Y - 84, width: 36, height: 84 };
   }
 
+  loadLevel2Intro() {
+    this.reset();
+    this.segments = [
+      // Floor sequence with tighter pads
+      { x: 0, width: 320, surface: 'floor' },
+      { x: 480, width: 170, surface: 'floor' },
+      { x: 820, width: 200, surface: 'floor' },
+      { x: 1180, width: 220, surface: 'floor' },
+      // Ceiling sequence covering gaps with tighter transitions
+      { x: 260, width: 270, surface: 'ceiling' },
+      { x: 620, width: 240, surface: 'ceiling' },
+      { x: 990, width: 250, surface: 'ceiling' },
+    ];
+    this.spikes = [
+      { x: 390, surface: 'ceiling', size: 26 },
+      { x: 560, surface: 'floor', size: 26 },
+      { x: 920, surface: 'floor', size: 26 },
+    ];
+    this.hazardZones = [
+      { x: 690, width: 90, surface: 'ceiling' },
+      { x: 1240, width: 90, surface: 'floor' },
+    ];
+    this.lasers = [
+      { x: 1090, y1: CONFIG.CEILING_Y, y2: CONFIG.CEILING_Y + 125, width: 10 },
+    ];
+    this.movingBlockers = [
+      {
+        axis: 'y',
+        x: 750,
+        y: CONFIG.CEILING_Y + 70,
+        width: 28,
+        height: 68,
+        speed: 170,
+        dir: 1,
+        minY: CONFIG.CEILING_Y + 12,
+        maxY: CONFIG.FLOOR_Y - 80,
+      },
+      {
+        axis: 'x',
+        x: 1110,
+        anchorX: 1110,
+        offsetX: 0,
+        minOffset: -60,
+        maxOffset: 60,
+        y: CONFIG.CEILING_Y + (CONFIG.FLOOR_Y - CONFIG.CEILING_Y) * 0.5 - 15,
+        width: 68,
+        height: 30,
+        speed: 145,
+        dir: -1,
+      },
+    ];
+    this.orbs = [
+      { x: 210, y: CONFIG.FLOOR_Y - 52, r: 9 },
+      { x: 330, y: CONFIG.CEILING_Y + 52, r: 9 },
+      { x: 540, y: CONFIG.FLOOR_Y - 52, r: 9 },
+      { x: 750, y: CONFIG.CEILING_Y + 52, r: 9 },
+      { x: 1040, y: CONFIG.CEILING_Y + 52, r: 9 },
+    ];
+    this.nextFloorX = 1400;
+    this.nextCeilingX = 1240;
+    this.lastFloorHadGap = false;
+    this.lastCeilingHadGap = false;
+  }
+
   ensureSegments() {
     while (this.nextFloorX < CONFIG.WIDTH + 400) {
       const allowGap = !this.lastCeilingHadGap && !this.lastFloorHadGap;
