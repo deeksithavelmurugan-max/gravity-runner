@@ -17,10 +17,19 @@ document.addEventListener('DOMContentLoaded', () => {
     startBtn: document.getElementById('startBtn'),
     nextLevelBtn: document.getElementById('nextLevelBtn'),
     restartBtn: document.getElementById('restartBtn'),
+    muteBtn: document.getElementById('muteBtn'),
   };
 
+  const audio = new AudioManager();
+  ui.muteBtn.textContent = audio.muted ? '🔇' : '🔊';
+  ui.muteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const muted = audio.toggleMute();
+    ui.muteBtn.textContent = muted ? '🔇' : '🔊';
+  });
+
   const input = new InputHandler(gameContainer);
-  const game = new Game(canvas, ui, input);
+  const game = new Game(canvas, ui, input, audio);
 
   window.addEventListener('resize', () => {
     game.resizeCanvas();

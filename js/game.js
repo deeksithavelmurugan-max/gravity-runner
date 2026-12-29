@@ -1,9 +1,10 @@
 class Game {
-  constructor(canvas, ui, input) {
+  constructor(canvas, ui, input, audio) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.ui = ui;
     this.input = input;
+    this.audio = audio;
 
     this.player = new Player();
     this.world = new World();
@@ -73,6 +74,7 @@ class Game {
     this.ui.gameOverOverlay.classList.remove('visible');
     this.ui.levelCompleteOverlay.classList.remove('visible');
 
+    if (this.audio) this.audio.startMusic();
     this.startLoop();
   }
 
@@ -80,6 +82,7 @@ class Game {
     if (this.state !== 'playing') return;
     this.state = 'complete';
     this.player.alive = false;
+    if (this.audio) this.audio.playLevelComplete();
 
     const g = this.world.goal;
     this.world.spawnGravityFlipEffect(g.x + g.width / 2, g.y + g.height / 2, '#22d3ee');
@@ -131,6 +134,7 @@ class Game {
     this.flipComboTimer = 2.5;
 
     const color = this.player.gravityDir === 1 ? CONFIG.COLORS.player : CONFIG.COLORS.playerFlipped;
+    if (this.audio) this.audio.playFlip(this.player.gravityDir === 1);
     this.world.spawnGravityFlipEffect(
       this.player.x + this.player.width / 2,
       this.player.y + this.player.height / 2,
@@ -143,6 +147,7 @@ class Game {
     this.state = 'dying';
     this.deathTimer = 0.4;
     this.player.alive = false;
+    if (this.audio) this.audio.playDeath();
 
     const cx = this.player.x + this.player.width / 2;
     const cy = this.player.y + this.player.height / 2;
@@ -284,6 +289,7 @@ class Game {
       const dist = Math.hypot(dx, dy);
       if (dist < orb.r + 18) {
         this.bonusScore += 25;
+        if (this.audio) this.audio.playOrb();
         this.world.spawnParticles(orb.x, orb.y, CONFIG.COLORS.orb, 10);
         return false;
       }
