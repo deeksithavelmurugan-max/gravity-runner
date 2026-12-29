@@ -29,10 +29,18 @@
     <main id="gameContainer" class="game-container">
       <canvas id="gameCanvas" width="960" height="480" aria-label="Gravity Runner game canvas"></canvas>
 
-      <div id="startOverlay" class="overlay visible">
-        <h2>FLIP GRAVITY. SURVIVE.</h2>
-        <p>Press <kbd>SPACE</kbd>, <kbd>↑</kbd>/<kbd>↓</kbd>, or <strong>Click / Tap</strong> to invert gravity.</p>
-        <button id="startBtn" class="btn" type="button">PLAY</button>
+      <div id="startOverlay" class="overlay menu-overlay visible">
+        <div class="menu-card">
+          <div class="menu-badge">SINGLE-SCREEN ARCADE</div>
+          <h2 class="menu-title">GRAVITY RUNNER</h2>
+          <p class="menu-tagline">Flip gravity between floor and ceiling. Dodge hazards. Reach the portal.</p>
+          <button id="startBtn" class="btn btn-primary" type="button">PLAY</button>
+          <div class="controls-grid">
+            <div class="control-chip"><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
+            <div class="control-chip"><kbd>SPACE</kbd> / <strong>Click</strong> <span>Flip Gravity</span></div>
+            <div class="control-chip"><kbd>R</kbd> <span>Restart</span></div>
+          </div>
+        </div>
       </div>
 
       <div id="levelCompleteOverlay" class="overlay">
