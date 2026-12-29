@@ -166,15 +166,24 @@ class Player {
     const legSwing = Math.sin(this.runCycle) * 7;
     const armSwing = -legSwing * 0.7;
 
-    // Energy jetpack thruster glow
+    // Energy jetpack thruster glow + airborne flame cone
     ctx.save();
     ctx.fillStyle = accent;
     ctx.shadowColor = accent;
-    ctx.shadowBlur = 12;
-    ctx.globalAlpha = this.grounded ? 0.55 : 0.9;
+    ctx.shadowBlur = this.grounded ? 10 : 18;
+    ctx.globalAlpha = this.grounded ? 0.55 : 0.95;
     ctx.beginPath();
     ctx.roundRect(-16, -8, 6, 12, 3);
     ctx.fill();
+    if (!this.grounded) {
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath();
+      ctx.moveTo(-16, -4);
+      ctx.lineTo(-27 - Math.random() * 6, -2);
+      ctx.lineTo(-16, 2);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
 
     // Back leg
