@@ -64,8 +64,31 @@ class Game {
 
     this.ui.startOverlay.classList.remove('visible');
     this.ui.gameOverOverlay.classList.remove('visible');
+    this.ui.levelCompleteOverlay.classList.remove('visible');
 
     this.startLoop();
+  }
+
+  completeLevel1() {
+    if (this.state !== 'playing') return;
+    this.state = 'complete';
+    this.player.alive = false;
+
+    const g = this.world.goal;
+    this.world.spawnGravityFlipEffect(g.x + g.width / 2, g.y + g.height / 2, '#22d3ee');
+    this.world.spawnParticles(g.x + g.width / 2, g.y + g.height / 2, CONFIG.COLORS.orb, 18);
+
+    this.bonusScore += 200;
+    this.score = this.bonusScore;
+    if (this.score > this.bestScore) {
+      this.bestScore = this.score;
+      localStorage.setItem('gravityRunnerBest', String(this.bestScore));
+    }
+
+    this.ui.scoreValue.textContent = this.score;
+    this.ui.bestValue.textContent = this.bestScore;
+    this.ui.completeScore.textContent = this.score;
+    this.ui.levelCompleteOverlay.classList.add('visible');
   }
 
   processInput() {
@@ -232,7 +255,7 @@ class Game {
         bounds.bottom > g.y &&
         bounds.top < g.y + g.height
       ) {
-        this.start('endless');
+        this.completeLevel1();
         return;
       }
     }
