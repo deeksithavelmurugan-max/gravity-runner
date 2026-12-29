@@ -16,7 +16,22 @@ class Game {
     this.rafId = null;
 
     this.ui.bestValue.textContent = this.bestScore;
+    this.resizeCanvas();
     this.render();
+  }
+
+  resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const backingWidth = Math.round(CONFIG.WIDTH * dpr);
+    const backingHeight = Math.round(CONFIG.HEIGHT * dpr);
+
+    if (this.canvas.width !== backingWidth || this.canvas.height !== backingHeight) {
+      this.canvas.width = backingWidth;
+      this.canvas.height = backingHeight;
+    }
+
+    // Keep all drawing in consistent logical coordinates (CONFIG.WIDTH x CONFIG.HEIGHT)
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   start() {

@@ -16,6 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const game = new Game(canvas, ui);
 
+  window.addEventListener('resize', () => {
+    game.resizeCanvas();
+    game.render();
+  });
+
   ui.startBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     game.start();
