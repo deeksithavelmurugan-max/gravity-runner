@@ -39,6 +39,7 @@ class Player {
     // Animation state
     this.alive = true;
     this.runCycle = 0;
+    this.visualScaleY = 1;
     this.trail = [];
   }
 
@@ -110,6 +111,9 @@ class Player {
       this.vy = 0;
     }
 
+    // Smoothly interpolate vertical orientation for flip animation
+    this.visualScaleY += (this.gravityDir - this.visualScaleY) * Math.min(1, dt * 18);
+
     // Advance running stride animation faster as speed increases
     if (this.grounded) {
       this.runCycle += dt * (Math.max(180, worldSpeed + this.vx * 0.4) / 28);
@@ -154,10 +158,10 @@ class Player {
     }
     ctx.globalAlpha = 1;
 
-    // Draw custom futuristic runner flipped vertically when gravity is inverted
+    // Draw custom futuristic runner smoothly flipping vertically with gravity
     ctx.save();
     ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
-    ctx.scale(1, this.gravityDir);
+    ctx.scale(1, this.visualScaleY || this.gravityDir);
 
     const legSwing = Math.sin(this.runCycle) * 7;
     const armSwing = -legSwing * 0.7;
@@ -230,6 +234,27 @@ class Player {
     ctx.fill();
     ctx.restore();
 
+    ctx.restore();
+
+    // Crisp floating directional gravity chevron beside the player
+    const arrowX = this.x - 12;
+    const arrowY = this.y + this.height / 2;
+    ctx.save();
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    if (this.gravityDir === 1) {
+      ctx.moveTo(arrowX, arrowY + 7);
+      ctx.lineTo(arrowX - 5, arrowY - 3);
+      ctx.lineTo(arrowX + 5, arrowY - 3);
+    } else {
+      ctx.moveTo(arrowX, arrowY - 7);
+      ctx.lineTo(arrowX - 5, arrowY + 3);
+      ctx.lineTo(arrowX + 5, arrowY + 3);
+    }
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 }
