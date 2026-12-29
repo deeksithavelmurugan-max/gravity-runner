@@ -78,7 +78,7 @@ class Game {
 
   flipGravity() {
     if (this.state !== 'playing') return;
-    this.player.flipGravity();
+    if (!this.player.flipGravity()) return;
     const color = this.player.gravityDir === 1 ? CONFIG.COLORS.player : CONFIG.COLORS.playerFlipped;
     this.world.spawnGravityFlipEffect(
       this.player.x + this.player.width / 2,

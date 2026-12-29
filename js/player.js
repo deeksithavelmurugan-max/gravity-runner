@@ -29,8 +29,10 @@ class Player {
     // Gravity & movement properties
     this.gravityDir = 1; // 1 = downward (floor), -1 = upward (ceiling)
     this.gravityForce = CONFIG.GRAVITY;
-    this.maxFallSpeed = 980;
-    this.flipImpulse = 160;
+    this.maxFallSpeed = 920;
+    this.flipImpulse = 120;
+    this.flipCooldown = 0;
+    this.flipCooldownDuration = 0.08;
     this.grounded = true;
     this.isFalling = false;
 
@@ -40,9 +42,20 @@ class Player {
   }
 
   flipGravity() {
+    if (this.flipCooldown > 0) return false;
+
     this.gravityDir *= -1;
+    this.flipCooldown = this.flipCooldownDuration;
     this.grounded = false;
+    this.isFalling = true;
+
+    // Reset residual vertical momentum to avoid bouncing/excessive acceleration
     this.vy = this.gravityDir * this.flipImpulse;
+
+    // Slight nudge away from the surface to prevent immediate re-snapping/clipping
+    this.y += this.gravityDir * 2;
+    this.prevY = this.y;
+    return true;
   }
 
   setMoveInput(axis) {
@@ -50,6 +63,10 @@ class Player {
   }
 
   update(dt, worldSpeed = CONFIG.BASE_SPEED) {
+    if (this.flipCooldown > 0) {
+      this.flipCooldown = Math.max(0, this.flipCooldown - dt);
+    }
+
     // Horizontal acceleration & deceleration
     if (this.moveInput !== 0) {
       this.vx += this.moveInput * this.accelX * dt;
