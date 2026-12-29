@@ -4,28 +4,58 @@ class Player {
   }
 
   reset() {
+    // Dimensions
+    this.width = 30;
+    this.height = 42;
+    this.size = this.width; // kept for convenience
+
+    // Position
     this.x = CONFIG.PLAYER_X;
-    this.size = CONFIG.PLAYER_SIZE;
-    this.y = CONFIG.FLOOR_Y - this.size;
+    this.y = CONFIG.FLOOR_Y - this.height;
+
+    // Velocity
+    this.vx = CONFIG.BASE_SPEED;
     this.vy = 0;
-    this.gravityDir = 1; // 1 = down, -1 = up
+
+    // Gravity & movement properties
+    this.gravityDir = 1; // 1 = downward (floor), -1 = upward (ceiling)
+    this.gravityForce = CONFIG.GRAVITY;
+    this.maxFallSpeed = 980;
+    this.flipImpulse = 160;
     this.grounded = true;
+
+    // Animation state
+    this.runCycle = 0;
     this.trail = [];
   }
 
   flipGravity() {
     this.gravityDir *= -1;
     this.grounded = false;
-    this.vy = this.gravityDir * 140;
+    this.vy = this.gravityDir * this.flipImpulse;
   }
 
-  update(dt) {
-    this.vy += this.gravityDir * CONFIG.GRAVITY * dt;
+  update(dt, worldSpeed = CONFIG.BASE_SPEED) {
+    this.vx = worldSpeed;
+
+    // Apply directional gravity with terminal velocity clamp
+    this.vy += this.gravityDir * this.gravityForce * dt;
+    if (this.vy > this.maxFallSpeed) this.vy = this.maxFallSpeed;
+    if (this.vy < -this.maxFallSpeed) this.vy = -this.maxFallSpeed;
+
     this.y += this.vy * dt;
 
+    // Advance running stride animation faster as speed increases
+    if (this.grounded) {
+      this.runCycle += dt * (this.vx / 28);
+    } else {
+      this.runCycle += dt * 4;
+    }
+
+    // Motion trail behind runner core
     this.trail.unshift({
-      x: this.x + this.size * 0.5,
-      y: this.y + this.size * 0.5,
+      x: this.x + this.width * 0.5,
+      y: this.y + this.height * 0.5,
       color: this.gravityDir === 1 ? CONFIG.COLORS.player : CONFIG.COLORS.playerFlipped,
     });
     if (this.trail.length > 14) {
@@ -35,46 +65,105 @@ class Player {
 
   getBounds() {
     return {
-      left: this.x + 3,
-      right: this.x + this.size - 3,
+      left: this.x + 4,
+      right: this.x + this.width - 4,
       top: this.y + 3,
-      bottom: this.y + this.size - 3,
+      bottom: this.y + this.height - 3,
     };
   }
 
   draw(ctx) {
+    const accent = this.gravityDir === 1 ? CONFIG.COLORS.player : CONFIG.COLORS.playerFlipped;
+
     // Motion trail
     for (let i = this.trail.length - 1; i >= 0; i--) {
       const point = this.trail[i];
-      const alpha = (1 - i / this.trail.length) * 0.35;
-      const size = this.size * (1 - i / this.trail.length) * 0.8;
+      const alpha = (1 - i / this.trail.length) * 0.3;
+      const trailSize = this.width * (1 - i / this.trail.length) * 0.72;
       ctx.fillStyle = point.color;
       ctx.globalAlpha = alpha;
       ctx.beginPath();
-      ctx.roundRect(point.x - size / 2 - i * 4, point.y - size / 2, size, size, 6);
+      ctx.roundRect(point.x - trailSize / 2 - i * 4, point.y - trailSize / 2, trailSize, trailSize, 6);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // Runner body
-    const color = this.gravityDir === 1 ? CONFIG.COLORS.player : CONFIG.COLORS.playerFlipped;
+    // Draw custom futuristic runner flipped vertically when gravity is inverted
     ctx.save();
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 16;
-    ctx.fillStyle = color;
+    ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
+    ctx.scale(1, this.gravityDir);
+
+    const legSwing = Math.sin(this.runCycle) * 7;
+    const armSwing = -legSwing * 0.7;
+
+    // Energy jetpack thruster glow
+    ctx.save();
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 12;
+    ctx.globalAlpha = this.grounded ? 0.55 : 0.9;
     ctx.beginPath();
-    ctx.roundRect(this.x, this.y, this.size, this.size, 8);
+    ctx.roundRect(-16, -8, 6, 12, 3);
     ctx.fill();
     ctx.restore();
 
-    // Glowing eye/visor showing gravity direction
-    ctx.fillStyle = '#0f172a';
-    const eyeY = this.gravityDir === 1 ? this.y + 18 : this.y + 8;
+    // Back leg
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.roundRect(this.x + 14, eyeY, 14, 7, 3);
+    ctx.moveTo(-2, 6);
+    ctx.lineTo(-4 - legSwing, 19);
+    ctx.stroke();
+
+    // Front leg
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(2, 6);
+    ctx.lineTo(4 + legSwing, 19);
+    ctx.stroke();
+
+    // Armored torso
+    ctx.save();
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-10, -8, 20, 17, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Core energy stripe on chest
+    ctx.fillStyle = accent;
+    ctx.fillRect(-2, -3, 6, 7);
+
+    // Arm
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, -3);
+    ctx.lineTo(7 + armSwing, 5);
+    ctx.stroke();
+
+    // Helmet
+    ctx.save();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(1, -14, 8, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(this.x + 21, eyeY + 2, 4, 3);
+    // Glowing cyber visor
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.roundRect(1, -17, 9, 5, 2.5);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
   }
 }

@@ -108,19 +108,19 @@ class Game {
 
   resolvePlatformCollisions() {
     const p = this.player;
-    const center = p.x + p.size * 0.5;
+    const center = p.x + p.width * 0.5;
     p.grounded = false;
 
     for (const seg of this.world.segments) {
       const overlapsX = center >= seg.x && center <= seg.x + seg.width;
       if (!overlapsX) continue;
 
-      if (seg.surface === 'floor' && p.gravityDir === 1 && p.y + p.size >= CONFIG.FLOOR_Y && p.y < CONFIG.FLOOR_Y + 24) {
-        p.y = CONFIG.FLOOR_Y - p.size;
+      if (seg.surface === 'floor' && p.gravityDir === 1 && p.y + p.height >= CONFIG.FLOOR_Y && p.y < CONFIG.FLOOR_Y + 24) {
+        p.y = CONFIG.FLOOR_Y - p.height;
         p.vy = 0;
         p.grounded = true;
       }
-      if (seg.surface === 'ceiling' && p.gravityDir === -1 && p.y <= CONFIG.CEILING_Y && p.y + p.size > CONFIG.CEILING_Y - 24) {
+      if (seg.surface === 'ceiling' && p.gravityDir === -1 && p.y <= CONFIG.CEILING_Y && p.y + p.height > CONFIG.CEILING_Y - 24) {
         p.y = CONFIG.CEILING_Y;
         p.vy = 0;
         p.grounded = true;
@@ -132,7 +132,7 @@ class Game {
     const bounds = this.player.getBounds();
 
     // Fell into a gap
-    if (this.player.y > CONFIG.HEIGHT + 40 || this.player.y + this.player.size < -40) {
+    if (this.player.y > CONFIG.HEIGHT + 40 || this.player.y + this.player.height < -40) {
       this.endRun();
       return;
     }
@@ -178,7 +178,7 @@ class Game {
 
     this.speed = Math.min(CONFIG.MAX_SPEED, this.speed + CONFIG.SPEED_RAMP * dt);
     this.world.update(dt, this.speed);
-    this.player.update(dt);
+    this.player.update(dt, this.speed);
 
     this.score = Math.floor(this.world.scrollOffset / 18) + this.bonusScore;
     this.ui.scoreValue.textContent = this.score;
