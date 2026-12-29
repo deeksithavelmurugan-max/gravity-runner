@@ -99,13 +99,15 @@ class Game {
       this.timeRemaining = 0;
     } else if (mode === 'level3') {
       this.world.loadLevel3Intro();
-      this.player.maxX = CONFIG.WIDTH * 0.62 - this.player.width;
-      this.speed = CONFIG.BASE_SPEED * 1.2;
+      this.player.x = 90;
+      this.player.maxX = CONFIG.WIDTH - 48 - this.player.width;
+      this.speed = 0;
       this.timeRemaining = 45;
     } else {
       this.world.loadLevel2Intro();
-      this.player.maxX = CONFIG.WIDTH * 0.62 - this.player.width;
-      this.speed = CONFIG.BASE_SPEED;
+      this.player.x = 90;
+      this.player.maxX = CONFIG.WIDTH - 48 - this.player.width;
+      this.speed = 0;
       this.timeRemaining = 60;
     }
     this.score = 0;
@@ -388,8 +390,8 @@ class Game {
       }
     }
 
-    // Training stage goal portal
-    if (this.mode === 'training' && this.world.goal) {
+    // Level goal portal (all levels)
+    if (this.world.goal) {
       const g = this.world.goal;
       if (
         bounds.right > g.x &&
@@ -397,7 +399,11 @@ class Game {
         bounds.bottom > g.y &&
         bounds.top < g.y + g.height
       ) {
-        this.completeLevel1();
+        if (this.mode === 'training') {
+          this.completeLevel1();
+        } else {
+          this.showVictory();
+        }
         return;
       }
     }
@@ -477,7 +483,7 @@ class Game {
 
     if (this.mode === 'training') {
       this.world.update(dt, 0);
-      this.player.update(dt, CONFIG.BASE_SPEED * 0.7);
+      this.player.update(dt, 0);
       this.rewardAvoidedObstacles();
       this.score = this.bonusScore;
       this.updateHUD();
@@ -486,16 +492,16 @@ class Game {
 
     this.timeRemaining = Math.max(0, this.timeRemaining - dt);
     if (this.timeRemaining <= 0) {
-      this.showVictory();
+      this.endRun();
       return;
     }
 
-    this.speed = Math.min(CONFIG.MAX_SPEED, this.speed + CONFIG.SPEED_RAMP * dt);
-    this.world.update(dt, this.speed);
-    this.player.update(dt, this.speed);
+    // Manual player movement only (no automatic world scrolling)
+    this.world.update(dt, 0);
+    this.player.update(dt, 0);
     this.rewardAvoidedObstacles();
 
-    this.score = Math.floor(this.world.scrollOffset / 18) + this.bonusScore;
+    this.score = Math.floor(Math.max(0, this.player.x - 90) / 4) + this.bonusScore;
     this.updateHUD();
   }
 

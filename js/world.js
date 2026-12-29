@@ -149,8 +149,8 @@ class World {
       { x: 330, y: CONFIG.CEILING_Y + 52, r: 9 },
       { x: 540, y: CONFIG.FLOOR_Y - 52, r: 9 },
       { x: 750, y: CONFIG.CEILING_Y + 52, r: 9 },
-      { x: 1040, y: CONFIG.CEILING_Y + 52, r: 9 },
     ];
+    this.goal = { x: 890, y: CONFIG.FLOOR_Y - 84, width: 36, height: 84 };
     this.nextFloorX = 1400;
     this.nextCeilingX = 1240;
     this.lastFloorHadGap = false;
@@ -215,8 +215,8 @@ class World {
       { x: 340, y: CONFIG.CEILING_Y + 52, r: 9 },
       { x: 560, y: CONFIG.FLOOR_Y - 52, r: 9 },
       { x: 760, y: CONFIG.CEILING_Y + 52, r: 9 },
-      { x: 1180, y: CONFIG.CEILING_Y + 52, r: 9 },
     ];
+    this.goal = { x: 890, y: CONFIG.FLOOR_Y - 84, width: 36, height: 84 };
     this.nextFloorX = 1440;
     this.nextCeilingX = 1310;
     this.lastFloorHadGap = false;
