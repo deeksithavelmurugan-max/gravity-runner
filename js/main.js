@@ -3,9 +3,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const gameContainer = document.getElementById('gameContainer');
 
   const ui = {
+    levelValue: document.getElementById('levelValue'),
     scoreValue: document.getElementById('scoreValue'),
+    timeValue: document.getElementById('timeValue'),
+    gravityValue: document.getElementById('gravityValue'),
     bestValue: document.getElementById('bestValue'),
-    speedValue: document.getElementById('speedValue'),
     startOverlay: document.getElementById('startOverlay'),
     levelCompleteOverlay: document.getElementById('levelCompleteOverlay'),
     gameOverOverlay: document.getElementById('gameOverOverlay'),

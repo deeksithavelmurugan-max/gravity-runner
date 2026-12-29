@@ -85,10 +85,20 @@ body {
 }
 
 .hud-value {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--text-main);
+}
+
+.hud-grav-down {
+  color: #38bdf8;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+}
+
+.hud-grav-up {
+  color: #a855f7;
+  text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
 }
 
 .game-container {

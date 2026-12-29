@@ -12,6 +12,7 @@ class Game {
     this.mode = 'training'; // 'training' | 'endless'
     this.score = 0;
     this.bonusScore = 0;
+    this.timeRemaining = 60;
     this.deathTimer = 0;
     this.bestScore = Number(localStorage.getItem('gravityRunnerBest') || 0);
     this.speed = CONFIG.BASE_SPEED;
@@ -60,8 +61,10 @@ class Game {
     }
     this.score = 0;
     this.bonusScore = 0;
+    this.timeRemaining = 60;
     this.state = 'playing';
 
+    this.updateHUD();
     this.ui.startOverlay.classList.remove('visible');
     this.ui.gameOverOverlay.classList.remove('visible');
     this.ui.levelCompleteOverlay.classList.remove('visible');
@@ -280,6 +283,17 @@ class Game {
     this.checkHazardsAndOrbs();
   }
 
+  updateHUD() {
+    this.ui.levelValue.textContent = this.mode === 'training' ? 'LVL 1' : 'LVL 2';
+    this.ui.scoreValue.textContent = this.score;
+    this.ui.timeValue.textContent =
+      this.mode === 'training' ? '∞' : `${Math.max(0, this.timeRemaining).toFixed(1)}s`;
+
+    const isDown = this.player.gravityDir === 1;
+    this.ui.gravityValue.textContent = isDown ? '↓ DOWN' : '↑ UP';
+    this.ui.gravityValue.className = `hud-value ${isDown ? 'hud-grav-down' : 'hud-grav-up'}`;
+  }
+
   update(dt) {
     if (this.state === 'dying') {
       this.world.update(dt, 0);
@@ -300,8 +314,13 @@ class Game {
       this.world.update(dt, 0);
       this.player.update(dt, CONFIG.BASE_SPEED * 0.7);
       this.score = this.bonusScore;
-      this.ui.scoreValue.textContent = this.score;
-      this.ui.speedValue.textContent = 'LVL 1';
+      this.updateHUD();
+      return;
+    }
+
+    this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+    if (this.timeRemaining <= 0) {
+      this.endRun();
       return;
     }
 
@@ -310,8 +329,7 @@ class Game {
     this.player.update(dt, this.speed);
 
     this.score = Math.floor(this.world.scrollOffset / 18) + this.bonusScore;
-    this.ui.scoreValue.textContent = this.score;
-    this.ui.speedValue.textContent = `${(this.speed / CONFIG.BASE_SPEED).toFixed(1)}x`;
+    this.updateHUD();
   }
 
   render() {
