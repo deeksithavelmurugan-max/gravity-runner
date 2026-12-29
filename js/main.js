@@ -14,16 +14,23 @@ document.addEventListener('DOMContentLoaded', () => {
     victoryOverlay: document.getElementById('victoryOverlay'),
     gameOverOverlay: document.getElementById('gameOverOverlay'),
     completeScore: document.getElementById('completeScore'),
+    victoryTitle: document.getElementById('victoryTitle'),
     victoryScore: document.getElementById('victoryScore'),
     victoryBest: document.getElementById('victoryBest'),
     finalScore: document.getElementById('finalScore'),
     finalBest: document.getElementById('finalBest'),
-    startBtn: document.getElementById('startBtn'),
-    level2Btn: document.getElementById('level2Btn'),
-    level3Btn: document.getElementById('level3Btn'),
+    lvl1Card: document.getElementById('lvl1Card'),
+    lvl2Card: document.getElementById('lvl2Card'),
+    lvl3Card: document.getElementById('lvl3Card'),
+    lvl1Status: document.getElementById('lvl1Status'),
+    lvl2Status: document.getElementById('lvl2Status'),
+    lvl3Status: document.getElementById('lvl3Status'),
     resumeBtn: document.getElementById('resumeBtn'),
     pauseMenuBtn: document.getElementById('pauseMenuBtn'),
     nextLevelBtn: document.getElementById('nextLevelBtn'),
+    completeReplayBtn: document.getElementById('completeReplayBtn'),
+    completeMenuBtn: document.getElementById('completeMenuBtn'),
+    victoryNextBtn: document.getElementById('victoryNextBtn'),
     victoryReplayBtn: document.getElementById('victoryReplayBtn'),
     victoryMenuBtn: document.getElementById('victoryMenuBtn'),
     restartBtn: document.getElementById('restartBtn'),
@@ -46,19 +53,19 @@ document.addEventListener('DOMContentLoaded', () => {
     game.render();
   });
 
-  ui.startBtn.addEventListener('click', (e) => {
+  ui.lvl1Card.addEventListener('click', (e) => {
     e.stopPropagation();
     game.start('training');
   });
 
-  ui.level2Btn.addEventListener('click', (e) => {
+  ui.lvl2Card.addEventListener('click', (e) => {
     e.stopPropagation();
-    game.start('endless');
+    if (!ui.lvl2Card.disabled) game.start('endless');
   });
 
-  ui.level3Btn.addEventListener('click', (e) => {
+  ui.lvl3Card.addEventListener('click', (e) => {
     e.stopPropagation();
-    game.start('level3');
+    if (!ui.lvl3Card.disabled) game.start('level3');
   });
 
   ui.resumeBtn.addEventListener('click', (e) => {
@@ -71,9 +78,24 @@ document.addEventListener('DOMContentLoaded', () => {
     game.showMenu();
   });
 
-  ui.victoryReplayBtn.addEventListener('click', (e) => {
+  ui.completeReplayBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     game.start('training');
+  });
+
+  ui.completeMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.showMenu();
+  });
+
+  ui.victoryNextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.start('level3');
+  });
+
+  ui.victoryReplayBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.start(game.mode);
   });
 
   ui.victoryMenuBtn.addEventListener('click', (e) => {
@@ -83,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   ui.restartBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    game.start('training');
+    game.start(game.mode);
   });
 
   ui.nextLevelBtn.addEventListener('click', (e) => {

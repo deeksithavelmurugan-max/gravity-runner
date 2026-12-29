@@ -43,10 +43,22 @@
           <div class="menu-badge">SINGLE-SCREEN ARCADE</div>
           <h2 class="menu-title">GRAVITY RUNNER</h2>
           <p class="menu-tagline">Flip gravity between floor and ceiling. Dodge hazards. Reach the portal.</p>
-          <div class="menu-actions">
-            <button id="startBtn" class="btn btn-primary" type="button">PLAY LVL 1</button>
-            <button id="level2Btn" class="btn btn-secondary" type="button">LVL 2</button>
-            <button id="level3Btn" class="btn btn-secondary" type="button">LVL 3</button>
+          <div class="level-cards">
+            <button id="lvl1Card" class="level-card" type="button" data-level="training">
+              <span class="level-num">LEVEL 1</span>
+              <span class="level-name">Training</span>
+              <span id="lvl1Status" class="level-status">UNLOCKED</span>
+            </button>
+            <button id="lvl2Card" class="level-card" type="button" data-level="endless" disabled>
+              <span class="level-num">LEVEL 2</span>
+              <span class="level-name">Neon Run</span>
+              <span id="lvl2Status" class="level-status">🔒 LOCKED</span>
+            </button>
+            <button id="lvl3Card" class="level-card" type="button" data-level="level3" disabled>
+              <span class="level-num">LEVEL 3</span>
+              <span class="level-name">Hyper Core</span>
+              <span id="lvl3Status" class="level-status">🔒 LOCKED</span>
+            </button>
           </div>
           <div class="controls-grid">
             <div class="control-chip"><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> <span>Move</span></div>
@@ -59,7 +71,11 @@
       <div id="levelCompleteOverlay" class="overlay">
         <h2>LEVEL 1 COMPLETE!</h2>
         <p class="final-score">Bonus: <strong>+200</strong> &nbsp;|&nbsp; Score: <strong id="completeScore">0</strong></p>
-        <button id="nextLevelBtn" class="btn" type="button">LEVEL 2 →</button>
+        <div class="menu-actions">
+          <button id="nextLevelBtn" class="btn" type="button">NEXT LEVEL →</button>
+          <button id="completeReplayBtn" class="btn btn-secondary" type="button">REPLAY</button>
+          <button id="completeMenuBtn" class="btn btn-secondary" type="button">MAIN MENU</button>
+        </div>
       </div>
 
       <div id="pauseOverlay" class="overlay">
@@ -72,10 +88,11 @@
       </div>
 
       <div id="victoryOverlay" class="overlay">
-        <h2>FINAL VICTORY!</h2>
-        <p class="final-score">You survived Level 2! Score: <strong id="victoryScore">0</strong> &nbsp;|&nbsp; Best: <strong id="victoryBest">0</strong></p>
+        <h2 id="victoryTitle">LEVEL COMPLETE!</h2>
+        <p class="final-score">Score: <strong id="victoryScore">0</strong> &nbsp;|&nbsp; Best: <strong id="victoryBest">0</strong></p>
         <div class="menu-actions">
-          <button id="victoryReplayBtn" class="btn" type="button">PLAY AGAIN</button>
+          <button id="victoryNextBtn" class="btn" type="button">NEXT LEVEL →</button>
+          <button id="victoryReplayBtn" class="btn btn-secondary" type="button">REPLAY</button>
           <button id="victoryMenuBtn" class="btn btn-secondary" type="button">MAIN MENU</button>
         </div>
       </div>

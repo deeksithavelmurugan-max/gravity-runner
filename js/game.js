@@ -18,14 +18,48 @@ class Game {
     this.timeRemaining = 60;
     this.deathTimer = 0;
     this.bestScore = Number(localStorage.getItem('gravityRunnerBest') || 0);
+    this.progress = this.loadProgress();
     this.speed = CONFIG.BASE_SPEED;
     this.lastTime = 0;
     this.rafId = null;
 
     this.ui.bestValue.textContent = this.bestScore;
+    this.updateLevelCards();
     this.resizeCanvas();
     this.render();
     this.startLoop();
+  }
+
+  loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('gravityRunnerProgress'));
+      if (saved && saved.unlocked && saved.completed) return saved;
+    } catch {}
+    return {
+      unlocked: { 1: true, 2: false, 3: false },
+      completed: { 1: false, 2: false, 3: false },
+    };
+  }
+
+  saveProgress() {
+    localStorage.setItem('gravityRunnerProgress', JSON.stringify(this.progress));
+    this.updateLevelCards();
+  }
+
+  updateLevelCards() {
+    const cards = [
+      { num: 1, el: this.ui.lvl1Card, status: this.ui.lvl1Status },
+      { num: 2, el: this.ui.lvl2Card, status: this.ui.lvl2Status },
+      { num: 3, el: this.ui.lvl3Card, status: this.ui.lvl3Status },
+    ];
+    for (const c of cards) {
+      if (!c.el || !c.status) continue;
+      const unlocked = Boolean(this.progress.unlocked[c.num]);
+      const completed = Boolean(this.progress.completed[c.num]);
+      c.el.disabled = !unlocked;
+      c.el.classList.toggle('completed', completed);
+      c.status.textContent = completed ? 'COMPLETED ✓' : unlocked ? 'UNLOCKED' : '🔒 LOCKED';
+    }
   }
 
   startLoop() {
@@ -99,6 +133,10 @@ class Game {
       localStorage.setItem('gravityRunnerBest', String(this.bestScore));
     }
 
+    this.progress.completed[1] = true;
+    this.progress.unlocked[2] = true;
+    this.saveProgress();
+
     this.ui.scoreValue.textContent = this.score;
     this.ui.bestValue.textContent = this.bestScore;
     this.ui.completeScore.textContent = this.score;
@@ -152,6 +190,18 @@ class Game {
       this.bestScore = this.score;
       localStorage.setItem('gravityRunnerBest', String(this.bestScore));
     }
+
+    if (this.mode === 'level3') {
+      this.progress.completed[3] = true;
+      this.ui.victoryTitle.textContent = 'FINAL VICTORY!';
+      this.ui.victoryNextBtn.style.display = 'none';
+    } else {
+      this.progress.completed[2] = true;
+      this.progress.unlocked[3] = true;
+      this.ui.victoryTitle.textContent = 'LEVEL 2 COMPLETE!';
+      this.ui.victoryNextBtn.style.display = 'inline-block';
+    }
+    this.saveProgress();
 
     this.ui.bestValue.textContent = this.bestScore;
     this.ui.victoryScore.textContent = this.score;
