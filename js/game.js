@@ -110,9 +110,14 @@ class Game {
   showMenu() {
     this.input.clear();
     this.state = 'idle';
+    this.mode = 'training';
+    this.score = 0;
+    this.bonusScore = 0;
+    this.timeRemaining = 60;
     this.player.reset();
     this.world.reset();
     if (this.audio) this.audio.stopMusic();
+    this.updateHUD();
     this.hideAllOverlays();
     this.ui.startOverlay.classList.add('visible');
   }
@@ -159,6 +164,8 @@ class Game {
       } else if (action === 'primary') {
         if (this.state === 'idle' || this.state === 'gameover' || this.state === 'victory') {
           this.start(this.mode);
+        } else if (this.state === 'complete') {
+          this.start('endless');
         } else if (this.state === 'playing') {
           this.flipGravity();
         }
