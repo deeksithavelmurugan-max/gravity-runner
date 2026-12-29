@@ -302,6 +302,9 @@ class Game {
     this.ui.scoreValue.textContent = this.score;
     this.ui.timeValue.textContent =
       this.mode === 'training' ? '∞' : `${Math.max(0, this.timeRemaining).toFixed(1)}s`;
+    this.ui.timeValue.className = `hud-value ${
+      this.mode !== 'training' && this.timeRemaining <= 10 ? 'hud-time-low' : ''
+    }`;
 
     const isDown = this.player.gravityDir === 1;
     this.ui.gravityValue.textContent = isDown ? '↓ DOWN' : '↑ UP';
