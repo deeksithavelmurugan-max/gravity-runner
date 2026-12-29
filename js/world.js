@@ -347,15 +347,18 @@ class World {
       ctx.restore();
     }
 
-    // Vertical laser barriers
+    // Vertical laser barriers with subtle pulsing beam
+    const blink = 0.72 + Math.sin(this.scrollOffset * 0.04) * 0.28;
     for (const laser of this.lasers) {
       ctx.save();
       ctx.shadowColor = CONFIG.COLORS.spikeGlow;
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.shadowBlur = 14 * blink;
+      ctx.globalAlpha = blink;
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.55)';
       ctx.fillRect(laser.x, laser.y1, laser.width, laser.y2 - laser.y1);
       ctx.fillStyle = '#ffe4e6';
       ctx.fillRect(laser.x + 3, laser.y1, laser.width - 6, laser.y2 - laser.y1);
+      ctx.globalAlpha = 1;
       // Emitter caps
       ctx.fillStyle = '#475569';
       ctx.fillRect(laser.x - 4, laser.y1 - 4, laser.width + 8, 8);
@@ -452,5 +455,63 @@ class World {
       ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
     }
     ctx.globalAlpha = 1;
+
+    this.drawWarnings(ctx);
+  }
+
+  drawWarnings(ctx) {
+    const lookAhead = 340;
+    const pulse = 0.45 + 0.55 * Math.abs(Math.sin(performance.now() * 0.01));
+
+    const drawMarker = (y, color) => {
+      const mx = CONFIG.WIDTH - 24;
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+
+      // Warning triangle pointing left (incoming)
+      ctx.beginPath();
+      ctx.moveTo(mx - 12, y);
+      ctx.lineTo(mx + 8, y - 10);
+      ctx.lineTo(mx + 8, y + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', mx + 2, y + 0.5);
+      ctx.restore();
+    };
+
+    for (const spike of this.spikes) {
+      if (spike.x > CONFIG.WIDTH - 8 && spike.x < CONFIG.WIDTH + lookAhead) {
+        const y = spike.surface === 'floor' ? CONFIG.FLOOR_Y - 22 : CONFIG.CEILING_Y + 22;
+        drawMarker(y, CONFIG.COLORS.spike);
+      }
+    }
+
+    for (const hz of this.hazardZones) {
+      if (hz.x > CONFIG.WIDTH - 8 && hz.x < CONFIG.WIDTH + lookAhead) {
+        const y = hz.surface === 'floor' ? CONFIG.FLOOR_Y - 18 : CONFIG.CEILING_Y + 18;
+        drawMarker(y, '#facc15');
+      }
+    }
+
+    for (const laser of this.lasers) {
+      if (laser.x > CONFIG.WIDTH - 8 && laser.x < CONFIG.WIDTH + lookAhead) {
+        drawMarker((laser.y1 + laser.y2) / 2, CONFIG.COLORS.spike);
+      }
+    }
+
+    for (const mb of this.movingBlockers) {
+      if (mb.x > CONFIG.WIDTH - 8 && mb.x < CONFIG.WIDTH + lookAhead) {
+        drawMarker(mb.y + mb.height / 2, '#f97316');
+      }
+    }
   }
 }
