@@ -15,6 +15,7 @@ class World {
     this.shockwaves = [];
     this.flipFlash = { alpha: 0, color: CONFIG.COLORS.player };
     this.goal = null;
+    this.level = 1;
     this.nextSpawnX = 0;
 
     // Deterministic starfield for futuristic atmosphere
@@ -156,6 +157,72 @@ class World {
     this.lastCeilingHadGap = false;
   }
 
+  loadLevel3Intro() {
+    this.reset();
+    this.level = 3;
+    this.segments = [
+      // Safe entry runway
+      { x: 0, width: 280, surface: 'floor' },
+      { x: 220, width: 240, surface: 'ceiling', disappearing: true, phase: 0, period: 3.2 },
+      { x: 460, width: 190, surface: 'floor' },
+      { x: 640, width: 220, surface: 'ceiling', disappearing: true, phase: 1.4, period: 3.0 },
+      { x: 860, width: 210, surface: 'floor', disappearing: true, phase: 0.7, period: 3.0 },
+      { x: 1050, width: 260, surface: 'ceiling' },
+      { x: 1220, width: 220, surface: 'floor' },
+    ];
+    this.spikes = [
+      { x: 520, surface: 'floor', size: 26 },
+      { x: 1130, surface: 'ceiling', size: 26 },
+      { x: 1320, surface: 'floor', size: 26 },
+    ];
+    this.hazardZones = [
+      { x: 700, width: 84, surface: 'ceiling' },
+      { x: 920, width: 84, surface: 'floor' },
+    ];
+    this.lasers = [
+      { x: 400, y1: CONFIG.FLOOR_Y - 135, y2: CONFIG.FLOOR_Y, width: 10 },
+      { x: 820, y1: CONFIG.CEILING_Y, y2: CONFIG.CEILING_Y + 135, width: 10 },
+      { x: 1200, y1: CONFIG.FLOOR_Y - 130, y2: CONFIG.FLOOR_Y, width: 10 },
+    ];
+    this.movingBlockers = [
+      {
+        axis: 'y',
+        x: 610,
+        y: CONFIG.CEILING_Y + 60,
+        width: 26,
+        height: 62,
+        speed: 265,
+        dir: 1,
+        minY: CONFIG.CEILING_Y + 12,
+        maxY: CONFIG.FLOOR_Y - 76,
+      },
+      {
+        axis: 'x',
+        x: 980,
+        anchorX: 980,
+        offsetX: 0,
+        minOffset: -70,
+        maxOffset: 70,
+        y: CONFIG.CEILING_Y + (CONFIG.FLOOR_Y - CONFIG.CEILING_Y) * 0.5 - 15,
+        width: 68,
+        height: 28,
+        speed: 230,
+        dir: -1,
+      },
+    ];
+    this.orbs = [
+      { x: 200, y: CONFIG.FLOOR_Y - 52, r: 9 },
+      { x: 340, y: CONFIG.CEILING_Y + 52, r: 9 },
+      { x: 560, y: CONFIG.FLOOR_Y - 52, r: 9 },
+      { x: 760, y: CONFIG.CEILING_Y + 52, r: 9 },
+      { x: 1180, y: CONFIG.CEILING_Y + 52, r: 9 },
+    ];
+    this.nextFloorX = 1440;
+    this.nextCeilingX = 1310;
+    this.lastFloorHadGap = false;
+    this.lastCeilingHadGap = false;
+  }
+
   ensureSegments() {
     while (this.nextFloorX < CONFIG.WIDTH + 400) {
       const allowGap = !this.lastCeilingHadGap && !this.lastFloorHadGap;
@@ -242,7 +309,19 @@ class World {
     this.nextFloorX -= speed * dt;
     this.nextCeilingX -= speed * dt;
 
-    for (const seg of this.segments) seg.x -= speed * dt;
+    for (const seg of this.segments) {
+      seg.x -= speed * dt;
+      if (seg.disappearing) {
+        seg.phase = ((seg.phase || 0) + dt) % (seg.period || 3.2);
+        const ratio = seg.phase / (seg.period || 3.2);
+        // Active for 70% of cycle (warning blink in last 20%), gone for 30%
+        seg.active = ratio < 0.7;
+        seg.warning = ratio >= 0.5 && ratio < 0.7;
+      } else {
+        seg.active = true;
+        seg.warning = false;
+      }
+    }
     for (const spike of this.spikes) spike.x -= speed * dt;
     for (const laser of this.lasers) laser.x -= speed * dt;
     for (const hz of this.hazardZones) hz.x -= speed * dt;
@@ -380,9 +459,30 @@ class World {
 
   drawPlatforms(ctx) {
     for (const seg of this.segments) {
+      if (seg.disappearing && seg.active === false) {
+        // Faint dashed outline where disappearing platform will return
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 2;
+        const y = seg.surface === 'floor' ? CONFIG.FLOOR_Y : 0;
+        ctx.strokeRect(seg.x, y + 2, seg.width, CONFIG.PLATFORM_THICKNESS - 4);
+        ctx.restore();
+        continue;
+      }
+
       const isFloor = seg.surface === 'floor';
       const y = isFloor ? CONFIG.FLOOR_Y : 0;
-      const edgeColor = isFloor ? CONFIG.COLORS.platformEdge : CONFIG.COLORS.platformEdgeAlt;
+      const edgeColor = seg.warning
+        ? '#f43f5e'
+        : isFloor
+        ? CONFIG.COLORS.platformEdge
+        : CONFIG.COLORS.platformEdgeAlt;
+
+      if (seg.warning) {
+        ctx.save();
+        ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(performance.now() * 0.02));
+      }
 
       // Base body
       ctx.fillStyle = CONFIG.COLORS.platform;
@@ -418,6 +518,9 @@ class World {
       const edgeY = isFloor ? CONFIG.FLOOR_Y : CONFIG.CEILING_Y - 4;
       ctx.fillRect(seg.x, edgeY, seg.width, 4);
       ctx.restore();
+      if (seg.warning) {
+        ctx.restore();
+      }
     }
   }
 

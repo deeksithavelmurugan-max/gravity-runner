@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     finalBest: document.getElementById('finalBest'),
     startBtn: document.getElementById('startBtn'),
     level2Btn: document.getElementById('level2Btn'),
+    level3Btn: document.getElementById('level3Btn'),
     resumeBtn: document.getElementById('resumeBtn'),
     pauseMenuBtn: document.getElementById('pauseMenuBtn'),
     nextLevelBtn: document.getElementById('nextLevelBtn'),
@@ -53,6 +54,11 @@ document.addEventListener('DOMContentLoaded', () => {
   ui.level2Btn.addEventListener('click', (e) => {
     e.stopPropagation();
     game.start('endless');
+  });
+
+  ui.level3Btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    game.start('level3');
   });
 
   ui.resumeBtn.addEventListener('click', (e) => {

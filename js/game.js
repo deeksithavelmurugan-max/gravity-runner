@@ -57,16 +57,22 @@ class Game {
       this.player.x = 90;
       this.player.maxX = CONFIG.WIDTH - 48 - this.player.width;
       this.speed = 0;
+      this.timeRemaining = 0;
+    } else if (mode === 'level3') {
+      this.world.loadLevel3Intro();
+      this.player.maxX = CONFIG.WIDTH * 0.62 - this.player.width;
+      this.speed = CONFIG.BASE_SPEED * 1.2;
+      this.timeRemaining = 45;
     } else {
       this.world.loadLevel2Intro();
       this.player.maxX = CONFIG.WIDTH * 0.62 - this.player.width;
       this.speed = CONFIG.BASE_SPEED;
+      this.timeRemaining = 60;
     }
     this.score = 0;
     this.bonusScore = 0;
     this.flipCombo = 0;
     this.flipComboTimer = 0;
-    this.timeRemaining = 60;
     this.state = 'playing';
 
     this.updateHUD();
@@ -233,6 +239,7 @@ class Game {
     p.grounded = false;
 
     for (const seg of this.world.segments) {
+      if (seg.disappearing && seg.active === false) continue;
       const overlapsX = pRight > seg.x && pLeft < seg.x + seg.width;
       if (!overlapsX) continue;
 
@@ -361,7 +368,8 @@ class Game {
   }
 
   updateHUD() {
-    this.ui.levelValue.textContent = this.mode === 'training' ? 'LVL 1' : 'LVL 2';
+    this.ui.levelValue.textContent =
+      this.mode === 'training' ? 'LVL 1' : this.mode === 'level3' ? 'LVL 3' : 'LVL 2';
     this.ui.scoreValue.textContent = this.score;
     this.ui.timeValue.textContent =
       this.mode === 'training' ? '∞' : `${Math.max(0, this.timeRemaining).toFixed(1)}s`;
