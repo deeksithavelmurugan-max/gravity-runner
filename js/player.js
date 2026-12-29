@@ -14,8 +14,16 @@ class Player {
     this.y = CONFIG.FLOOR_Y - this.height;
 
     // Velocity
-    this.vx = CONFIG.BASE_SPEED;
+    this.vx = 0; // player-controlled horizontal offset velocity
     this.vy = 0;
+
+    // Horizontal movement properties
+    this.maxMoveSpeed = 300;
+    this.accelX = 1800;
+    this.decelX = 2200;
+    this.minX = 48;
+    this.maxX = CONFIG.WIDTH * 0.62 - this.width;
+    this.moveInput = 0;
 
     // Gravity & movement properties
     this.gravityDir = 1; // 1 = downward (floor), -1 = upward (ceiling)
@@ -35,8 +43,33 @@ class Player {
     this.vy = this.gravityDir * this.flipImpulse;
   }
 
+  setMoveInput(axis) {
+    this.moveInput = axis;
+  }
+
   update(dt, worldSpeed = CONFIG.BASE_SPEED) {
-    this.vx = worldSpeed;
+    // Horizontal acceleration & deceleration
+    if (this.moveInput !== 0) {
+      this.vx += this.moveInput * this.accelX * dt;
+      if (this.vx > this.maxMoveSpeed) this.vx = this.maxMoveSpeed;
+      if (this.vx < -this.maxMoveSpeed) this.vx = -this.maxMoveSpeed;
+    } else if (this.vx !== 0) {
+      const decelStep = this.decelX * dt;
+      if (Math.abs(this.vx) <= decelStep) {
+        this.vx = 0;
+      } else {
+        this.vx -= Math.sign(this.vx) * decelStep;
+      }
+    }
+
+    this.x += this.vx * dt;
+    if (this.x < this.minX) {
+      this.x = this.minX;
+      this.vx = 0;
+    } else if (this.x > this.maxX) {
+      this.x = this.maxX;
+      this.vx = 0;
+    }
 
     // Apply directional gravity with terminal velocity clamp
     this.vy += this.gravityDir * this.gravityForce * dt;
@@ -47,7 +80,7 @@ class Player {
 
     // Advance running stride animation faster as speed increases
     if (this.grounded) {
-      this.runCycle += dt * (this.vx / 28);
+      this.runCycle += dt * (Math.max(180, worldSpeed + this.vx * 0.4) / 28);
     } else {
       this.runCycle += dt * 4;
     }

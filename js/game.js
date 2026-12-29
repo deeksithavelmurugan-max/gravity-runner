@@ -58,6 +58,8 @@ class Game {
   }
 
   processInput() {
+    this.player.setMoveInput(this.input.getMoveAxis());
+
     const actions = this.input.consumeActions();
     for (const action of actions) {
       if (action === 'primary') {
