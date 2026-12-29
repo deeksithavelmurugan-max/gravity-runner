@@ -17,15 +17,32 @@ class InputHandler {
       'keydown',
       (e) => {
         const isSpace = e.code === 'Space' || e.key === ' ';
-        const isMoveKey = ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code);
-        const isFlipKey = isSpace || ['ArrowUp', 'ArrowDown', 'KeyW'].includes(e.code);
+        const isLeft =
+          e.code === 'ArrowLeft' ||
+          e.code === 'KeyA' ||
+          e.key === 'ArrowLeft' ||
+          e.key === 'a' ||
+          e.key === 'A';
+        const isRight =
+          e.code === 'ArrowRight' ||
+          e.code === 'KeyD' ||
+          e.key === 'ArrowRight' ||
+          e.key === 'd' ||
+          e.key === 'D';
+        const isMoveKey = isLeft || isRight;
+        const isFlipKey =
+          isSpace ||
+          ['ArrowUp', 'ArrowDown', 'KeyW'].includes(e.code) ||
+          ['ArrowUp', 'ArrowDown', 'w', 'W'].includes(e.key);
 
         if (isMoveKey || isFlipKey) {
           e.preventDefault();
         }
 
-        if (isMoveKey) {
-          this.keys.add(e.code);
+        if (isLeft) {
+          this.keys.add('left');
+        } else if (isRight) {
+          this.keys.add('right');
         } else if (isFlipKey) {
           if (!e.repeat) {
             this.actions.push('primary');
@@ -40,7 +57,24 @@ class InputHandler {
     );
 
     window.addEventListener('keyup', (e) => {
-      this.keys.delete(e.code);
+      if (
+        e.code === 'ArrowLeft' ||
+        e.code === 'KeyA' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'a' ||
+        e.key === 'A'
+      ) {
+        this.keys.delete('left');
+      }
+      if (
+        e.code === 'ArrowRight' ||
+        e.code === 'KeyD' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'd' ||
+        e.key === 'D'
+      ) {
+        this.keys.delete('right');
+      }
     });
 
     window.addEventListener('blur', () => {
@@ -49,8 +83,8 @@ class InputHandler {
   }
 
   getMoveAxis() {
-    const left = this.keys.has('ArrowLeft') || this.keys.has('KeyA');
-    const right = this.keys.has('ArrowRight') || this.keys.has('KeyD');
+    const left = this.keys.has('left');
+    const right = this.keys.has('right');
     return (right ? 1 : 0) - (left ? 1 : 0);
   }
 
