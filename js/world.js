@@ -69,19 +69,23 @@ class World {
   loadTrainingStage() {
     this.reset();
     this.segments = [
-      // Safe floor left & right with a forgiving central gap to practice flipping
-      { x: 0, width: 320, surface: 'floor' },
-      { x: 490, width: 470, surface: 'floor' },
-      // Safe ceiling spanning the entire stage
-      { x: 0, width: 960, surface: 'ceiling' },
+      // Alternating floor sections with approachable gaps
+      { x: 0, width: 220, surface: 'floor' },
+      { x: 350, width: 200, surface: 'floor' },
+      { x: 700, width: 260, surface: 'floor' },
+      // Alternating ceiling sections covering every floor gap safely
+      { x: 160, width: 250, surface: 'ceiling' },
+      { x: 500, width: 260, surface: 'ceiling' },
     ];
     this.spikes = [
-      { x: 640, surface: 'floor', size: 28 },
+      { x: 430, surface: 'floor', size: 26 },
+      { x: 615, surface: 'ceiling', size: 26 },
     ];
     this.orbs = [
-      { x: 250, y: CONFIG.FLOOR_Y - 52, r: 9 },
-      { x: 405, y: CONFIG.CEILING_Y + 52, r: 9 },
-      { x: 740, y: CONFIG.FLOOR_Y - 52, r: 9 },
+      { x: 150, y: CONFIG.FLOOR_Y - 52, r: 9 },
+      { x: 285, y: CONFIG.CEILING_Y + 52, r: 9 },
+      { x: 495, y: CONFIG.FLOOR_Y - 52, r: 9 },
+      { x: 685, y: CONFIG.CEILING_Y + 52, r: 9 },
     ];
     this.goal = { x: 875, y: CONFIG.FLOOR_Y - 84, width: 36, height: 84 };
   }
